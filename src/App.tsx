@@ -15,6 +15,7 @@ import {
 import {
   computeAllFloorVerdicts,
   computeMealSummary,
+  getLatestStartedSlot,
   getNextMealId,
   getPrevMealId,
   loadVotesFromStorage,
@@ -31,6 +32,7 @@ import { MenuBookSection } from './components/MenuBookSection';
 import { DishRangeSection } from './components/DishRangeSection';
 import { RatingDialSection } from './components/RatingDialSection';
 import { FloorVerdictSection } from './components/FloorVerdictSection';
+import { FooterFinaleSection } from './components/FooterFinaleSection';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -102,6 +104,7 @@ export default function App() {
     FLOORS.find((f) => f.id === activeVerdictFloorId) ?? FLOORS[0];
 
   const navbarLogoColor = useMemo(() => {
+    if (activeSection === 'footer') return '#4A0F12';
     if (activeSection === 'range') return activeRangeMealId === 'breakfast' ? '#4A0F12' : '#FBE7C2';
     if (activeSection === 'menu' || activeSection === 'rate') return '#FBE7C2';
     if (activeSection === 'verdict') return activeVerdictFloor.posterUiColor;
@@ -122,9 +125,12 @@ export default function App() {
       const rangeEl = document.getElementById('dish-range');
       const rateEl = document.getElementById('rate');
       const verdictEl = document.getElementById('verdict');
+      const footerEl = document.getElementById('footer-finale');
       const marker = window.scrollY + window.innerHeight * 0.35;
 
-      if (verdictEl && marker >= verdictEl.offsetTop) {
+      if (footerEl && marker >= footerEl.offsetTop) {
+        setActiveSection('footer');
+      } else if (verdictEl && marker >= verdictEl.offsetTop) {
         setActiveSection('verdict');
       } else if (rateEl && marker >= rateEl.offsetTop) {
         setActiveSection('rate');
@@ -651,6 +657,21 @@ export default function App() {
         onToggleDemo={() => setDemoMode((prev) => !prev)}
         onRateFloor={(floorId) => jumpToRateFor(activeMealId, floorId)}
         reducedMotion={reducedMotion}
+      />
+
+      {/* Final sunlit static screen: solid 3D THALI letters + grounded mess food clusters */}
+      <FooterFinaleSection
+        onNavigate={(target) => {
+          if (target === 'breakfast' || target === 'lunch' || target === 'dinner') {
+            selectMeal(target, true);
+          } else {
+            scrollToElement(target);
+          }
+        }}
+        onRateTodaysMeal={() => {
+          const latest = getLatestStartedSlot(new Date());
+          jumpToRateFor(latest ? latest.mealId : 'breakfast');
+        }}
       />
     </div>
   );

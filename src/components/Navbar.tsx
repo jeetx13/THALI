@@ -2,7 +2,7 @@ import { Star } from 'lucide-react';
 import { MEAL_ORDER, MEALS, type MealId } from '../data/menu';
 import { BrandMark } from './BrandMark';
 
-export type ActiveSection = 'hero' | 'menu' | 'range' | 'rate' | 'verdict';
+export type ActiveSection = 'hero' | 'menu' | 'range' | 'rate' | 'verdict' | 'footer';
 
 interface NavbarProps {
   activeMealId: MealId;
