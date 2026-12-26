@@ -6,17 +6,23 @@ export interface FloorInfo {
   id: string;
   label: string;
   shortLabel: string;
+  posterLines: [string, string];
   wing: string;
+  posterColor: string;
+  posterHighlight: string;
+  posterDeep: string;
+  posterHeadlineColor: string;
+  posterUiColor: string;
+  numberBadgeBg: string;
+  numberBadgeText: string;
+  accentCtaBg: string;
+  accentCtaText: string;
 }
 
 export interface ItemPlacement {
-  /** Horizontal center position as percentage of stage width (0-100) */
   centerX: number;
-  /** Offset of the item's visual base above the stage floor line (in % of stage height) */
   liftBottom: number;
-  /** Raw image width as percentage of stage width */
   imgWidth: number;
-  /** Optional slight rotation in degrees */
   rotate?: number;
 }
 
@@ -26,18 +32,12 @@ export interface FoodLayerItem {
   src: string;
   alt: string;
   kind: 'plate' | 'bowl' | 'glass';
-  /** Percentage of raw PNG height that is transparent padding below the object base */
   bottomPadRatio: number;
-  /** Percentage of raw PNG width occupied by opaque food (used to size contact shadow) */
   visibleWidthRatio: number;
-  /** Horizontal center of opaque object inside the PNG (0-100%) */
   opaqueCenterXPct: number;
-  /** Optional inset clip-path to trim low-alpha corner watermark specks on bowls/glasses */
   clipPath?: string;
   zIndex: number;
-  /** Subtle parallax multiplier for mouse movement (0 = static, negative = counter-shift) */
   parallaxDepth: number;
-  /** Entry stagger delay inside the drop animation (seconds) */
   dropDelay: number;
   desktop: ItemPlacement;
   mobile: ItemPlacement;
@@ -46,9 +46,7 @@ export interface FoodLayerItem {
 export interface MealConfig {
   id: MealId;
   label: string;
-  /** Giant display word rendered behind the food on desktop */
   desktopTitle: string;
-  /** Stacked display lines rendered behind the food on phone screens */
   mobileTitleLines: string[];
   wallColor: string;
   wallHighlight: string;
@@ -59,10 +57,13 @@ export interface MealConfig {
   uiMutedColor: string;
   servingTimeBig: string;
   servingWindow: string;
-  /** Concise single-line dish summary shown under the big time */
+  /** 24-hour start time in Asia/Kolkata used to block future/unstarted meals */
+  startHourIst: number;
+  startMinuteIst: number;
   tagline: string;
   dishes: string[];
-  /** Composed transparent PNG cut-outs layered front-to-back */
+  heroStampSrc: string;
+  heroStampAlt: string;
   items: FoodLayerItem[];
 }
 
@@ -75,14 +76,28 @@ export interface DayMenu {
   dinner: string[];
 }
 
-export interface RatingEntry {
+/**
+ * Single real or sample rating entry.
+ * For real browser ratings, unique key MUST be `${dateIso}::${mealId}` (one vote per meal date & meal, regardless of floor).
+ */
+export interface RatingRecord {
   id: string;
+  dateIso: string; // YYYY-MM-DD in Asia/Kolkata
   mealId: MealId;
   floorId: string;
   score: number; // 1..5
   note: string;
-  createdAt: string;
+  updatedAt: string; // ISO timestamp
 }
+
+/** Map of `${dateIso}::${mealId}` -> RatingRecord for real browser ratings */
+export type RatingRecordMap = Record<string, RatingRecord>;
+
+/** Single source-of-truth threshold constant */
+export const MIN_RATINGS = 5;
+
+export const RATING_DISCLAIMER =
+  'Self-reported, saved in this browser only. Not verified floor results.';
 
 export const RATING_WALL_COLOR = '#12704A';
 export const CREAM = '#FBE7C2';
@@ -91,16 +106,88 @@ export const INK = '#4A0F12';
 export const MEAL_ORDER: MealId[] = ['breakfast', 'lunch', 'dinner'];
 
 export const FLOORS: FloorInfo[] = [
-  { id: 'floor-0', label: 'Ground Floor', shortLabel: 'G', wing: 'East Block' },
-  { id: 'floor-1', label: '1st Floor', shortLabel: '1F', wing: 'Main Wing' },
-  { id: 'floor-2', label: '2nd Floor', shortLabel: '2F', wing: 'Main Wing' },
-  { id: 'floor-3', label: '3rd Floor', shortLabel: '3F', wing: 'North Wing' },
-  { id: 'floor-4', label: '4th Floor', shortLabel: '4F', wing: 'Terrace Wing' },
+  {
+    id: 'floor-0',
+    label: 'Ground Floor',
+    shortLabel: 'G',
+    posterLines: ['GROUND', 'FLOOR'],
+    wing: 'East Block',
+    posterColor: '#BF2413',
+    posterHighlight: '#DE3B24',
+    posterDeep: '#7D1209',
+    posterHeadlineColor: '#FBE7C2',
+    posterUiColor: '#FBE7C2',
+    numberBadgeBg: '#BF2413',
+    numberBadgeText: '#FBE7C2',
+    accentCtaBg: '#FBE7C2',
+    accentCtaText: '#4A0F12',
+  },
+  {
+    id: 'floor-1',
+    label: '1st Floor',
+    shortLabel: '1',
+    posterLines: ['FIRST', 'FLOOR'],
+    wing: 'Main Wing',
+    posterColor: '#12704A',
+    posterHighlight: '#1D9464',
+    posterDeep: '#09432B',
+    posterHeadlineColor: '#FBE7C2',
+    posterUiColor: '#FBE7C2',
+    numberBadgeBg: '#12704A',
+    numberBadgeText: '#FBE7C2',
+    accentCtaBg: '#FBE7C2',
+    accentCtaText: '#4A0F12',
+  },
+  {
+    id: 'floor-2',
+    label: '2nd Floor',
+    shortLabel: '2',
+    posterLines: ['SECOND', 'FLOOR'],
+    wing: 'Main Wing',
+    posterColor: '#E39A0B',
+    posterHighlight: '#F5BC38',
+    posterDeep: '#A66203',
+    posterHeadlineColor: '#5D120E',
+    posterUiColor: '#4A0F12',
+    numberBadgeBg: '#E39A0B',
+    numberBadgeText: '#4A0F12',
+    accentCtaBg: '#4A0F12',
+    accentCtaText: '#FBE7C2',
+  },
+  {
+    id: 'floor-3',
+    label: '3rd Floor',
+    shortLabel: '3',
+    posterLines: ['THIRD', 'FLOOR'],
+    wing: 'North Wing',
+    posterColor: '#17668C',
+    posterHighlight: '#2785B2',
+    posterDeep: '#0D3F59',
+    posterHeadlineColor: '#FBE7C2',
+    posterUiColor: '#FBE7C2',
+    numberBadgeBg: '#17668C',
+    numberBadgeText: '#FBE7C2',
+    accentCtaBg: '#FBE7C2',
+    accentCtaText: '#4A0F12',
+  },
+  {
+    id: 'floor-4',
+    label: '4th Floor',
+    shortLabel: '4',
+    posterLines: ['FOURTH', 'FLOOR'],
+    wing: 'Terrace Wing',
+    posterColor: '#7D283A',
+    posterHighlight: '#A33A50',
+    posterDeep: '#4B1420',
+    posterHeadlineColor: '#FBE7C2',
+    posterUiColor: '#FBE7C2',
+    numberBadgeBg: '#7D283A',
+    numberBadgeText: '#FBE7C2',
+    accentCtaBg: '#FBE7C2',
+    accentCtaText: '#4A0F12',
+  },
 ];
 
-/**
- * Weekly hostel mess schedule. All views (hero, weekly menu slip) read from this single source.
- */
 export const WEEKLY_MENU: DayMenu[] = [
   {
     id: 'mon',
@@ -160,7 +247,7 @@ export const WEEKLY_MENU: DayMenu[] = [
   },
 ];
 
-const PLATE_CORNER_CLIP =
+export const PLATE_CORNER_CLIP =
   'polygon(0% 0%, 100% 0%, 100% 82.6%, 86.2% 82.6%, 86.2% 100%, 0% 100%)';
 
 export const MEALS: Record<MealId, MealConfig> = {
@@ -178,8 +265,12 @@ export const MEALS: Record<MealId, MealConfig> = {
     uiMutedColor: 'rgba(74, 15, 18, 0.85)',
     servingTimeBig: '07:30',
     servingWindow: '7:30 – 9:30 AM',
+    startHourIst: 7,
+    startMinuteIst: 30,
     tagline: 'Masala dosa, idli sambar, poha, upma and omelette.',
     dishes: ['Masala Dosa', 'Idli Sambar', 'Poha with Sev', 'Upma & Chutney', 'Masala Omelette'],
+    heroStampSrc: '/food/masala-dosa-plate.png',
+    heroStampAlt: 'Golden rolled masala dosa with sambar and coconut chutney on a steel plate',
     items: [
       {
         id: 'bf-idli',
@@ -277,8 +368,12 @@ export const MEALS: Record<MealId, MealConfig> = {
     uiMutedColor: 'rgba(251, 231, 194, 0.88)',
     servingTimeBig: '12:30',
     servingWindow: '12:30 – 2:30 PM',
+    startHourIst: 12,
+    startMinuteIst: 30,
     tagline: 'Veg thali, chole bhature, dal tadka, sabzi and chaas.',
     dishes: ['Veg Thali', 'Chole Bhature', 'Dal Tadka', 'Mixed Veg Sabzi', 'Masala Chaas'],
+    heroStampSrc: '/food/indian-veg-thali.png',
+    heroStampAlt: 'Divided steel thali with rice, dal, paneer curry, sabzi, rotis, salad, and gulab jamun',
     items: [
       {
         id: 'ln-chole',
@@ -376,8 +471,12 @@ export const MEALS: Record<MealId, MealConfig> = {
     uiMutedColor: 'rgba(251, 231, 194, 0.88)',
     servingTimeBig: '20:00',
     servingWindow: '8:00 – 10:00 PM',
+    startHourIst: 20,
+    startMinuteIst: 0,
     tagline: 'Stuffed parathas, veg thali, dal tadka, sabzi and chaas.',
     dishes: ['Stuffed Paratha', 'Veg Thali', 'Dal Tadka', 'Mixed Veg Sabzi', 'Masala Chaas'],
+    heroStampSrc: '/food/stuffed-paratha-plate.png',
+    heroStampAlt: 'Two stuffed parathas with curd and mixed pickle on a steel plate',
     items: [
       {
         id: 'dn-thali',
@@ -463,20 +562,103 @@ export const MEALS: Record<MealId, MealConfig> = {
   },
 };
 
-export const INITIAL_RATINGS: RatingEntry[] = [
-  { id: 'r1', mealId: 'breakfast', floorId: 'floor-0', score: 4, note: 'Dosa was crisp at 7:45.', createdAt: '2026-12-25T08:00:00Z' },
-  { id: 'r2', mealId: 'breakfast', floorId: 'floor-1', score: 5, note: 'Sambar actually tasted fresh today.', createdAt: '2026-12-25T08:15:00Z' },
-  { id: 'r3', mealId: 'breakfast', floorId: 'floor-2', score: 4, note: 'Good poha, chutney ran out once.', createdAt: '2026-12-25T08:40:00Z' },
-  { id: 'r4', mealId: 'breakfast', floorId: 'floor-3', score: 5, note: 'Upma with cashews hit the spot.', createdAt: '2026-12-25T09:00:00Z' },
-  { id: 'r5', mealId: 'breakfast', floorId: 'floor-4', score: 4, note: 'Omelette queue moved fast.', createdAt: '2026-12-25T09:10:00Z' },
-  { id: 'r6', mealId: 'lunch', floorId: 'floor-0', score: 5, note: 'Best chole bhature this month.', createdAt: '2026-12-25T13:00:00Z' },
-  { id: 'r7', mealId: 'lunch', floorId: 'floor-1', score: 4, note: 'Chaas was cold, dal was solid.', createdAt: '2026-12-25T13:20:00Z' },
-  { id: 'r8', mealId: 'lunch', floorId: 'floor-2', score: 4, note: 'Gulab jamun saved the day.', createdAt: '2026-12-25T13:35:00Z' },
-  { id: 'r9', mealId: 'lunch', floorId: 'floor-3', score: 3, note: 'Slightly salty sabzi, great paneer.', createdAt: '2026-12-25T13:55:00Z' },
-  { id: 'r10', mealId: 'lunch', floorId: 'floor-4', score: 5, note: 'Hot rotis straight off the tawa.', createdAt: '2026-12-25T14:05:00Z' },
-  { id: 'r11', mealId: 'dinner', floorId: 'floor-0', score: 4, note: 'Parathas stayed soft.', createdAt: '2026-12-24T20:20:00Z' },
-  { id: 'r12', mealId: 'dinner', floorId: 'floor-1', score: 4, note: 'Good dal tadka with extra tadka.', createdAt: '2026-12-24T20:40:00Z' },
-  { id: 'r13', mealId: 'dinner', floorId: 'floor-2', score: 5, note: 'Proper hostel comfort dinner.', createdAt: '2026-12-24T20:55:00Z' },
-  { id: 'r14', mealId: 'dinner', floorId: 'floor-3', score: 4, note: 'Curd and pickle were spot on.', createdAt: '2026-12-24T21:10:00Z' },
-  { id: 'r15', mealId: 'dinner', floorId: 'floor-4', score: 4, note: 'Fast refill on the veg sabzi.', createdAt: '2026-12-24T21:25:00Z' },
-];
+/**
+ * Fixed sample dataset shown ONLY when the user turns "Demo data" ON.
+ * Never saved to localStorage and never mixed with real browser ratings.
+ * Intentionally covers:
+ *  - Ground Floor: clear best (Breakfast) & worst (Dinner)
+ *  - 1st Floor: clear best (Lunch) & worst (Breakfast)
+ *  - 2nd Floor: tied meals -> never ranks ties as best or worst
+ *  - 3rd Floor: only 3 ratings (< MIN_RATINGS = 5) -> shows "Not enough ratings yet (3 of 5)"
+ *  - 4th Floor: clear best (Dinner) & worst (Breakfast)
+ */
+function buildSampleRatings(): RatingRecord[] {
+  const rows: Array<[string, MealId, number, string, string]> = [
+    // Ground Floor (16 votes)
+    ['floor-0', 'breakfast', 5, 'Crisp dosa first thing.', '2026-12-21'],
+    ['floor-0', 'breakfast', 4, 'Fresh chutney refill.', '2026-12-22'],
+    ['floor-0', 'breakfast', 5, 'Upma with cashews.', '2026-12-23'],
+    ['floor-0', 'breakfast', 5, 'Hot sambar.', '2026-12-24'],
+    ['floor-0', 'breakfast', 4, 'Fast counter.', '2026-12-25'],
+    ['floor-0', 'lunch', 4, 'Solid chole bhature.', '2026-12-21'],
+    ['floor-0', 'lunch', 4, 'Cold chaas.', '2026-12-22'],
+    ['floor-0', 'lunch', 5, 'Gulab jamun bonus.', '2026-12-23'],
+    ['floor-0', 'lunch', 4, 'Hot rotis.', '2026-12-24'],
+    ['floor-0', 'lunch', 4, 'Good dal tadka.', '2026-12-25'],
+    ['floor-0', 'lunch', 4, 'Full thali.', '2026-12-26'],
+    ['floor-0', 'dinner', 3, 'Slightly cold paratha.', '2026-12-21'],
+    ['floor-0', 'dinner', 3, 'Sabzi was salty.', '2026-12-22'],
+    ['floor-0', 'dinner', 2, 'Long queue.', '2026-12-23'],
+    ['floor-0', 'dinner', 4, 'Better curd tonight.', '2026-12-24'],
+    ['floor-0', 'dinner', 3, 'Average overall.', '2026-12-25'],
+
+    // 1st Floor (15 votes)
+    ['floor-1', 'breakfast', 3, 'Poha was dry.', '2026-12-21'],
+    ['floor-1', 'breakfast', 4, 'Decent idli.', '2026-12-22'],
+    ['floor-1', 'breakfast', 3, 'Chutney finished early.', '2026-12-23'],
+    ['floor-1', 'breakfast', 4, 'Good omelette.', '2026-12-24'],
+    ['floor-1', 'breakfast', 4, 'Warm dosa.', '2026-12-25'],
+    ['floor-1', 'lunch', 5, 'Best paneer this week.', '2026-12-21'],
+    ['floor-1', 'lunch', 5, 'Crispy bhature.', '2026-12-22'],
+    ['floor-1', 'lunch', 5, 'Great chaas.', '2026-12-23'],
+    ['floor-1', 'lunch', 4, 'Tasty dal.', '2026-12-24'],
+    ['floor-1', 'lunch', 5, 'Fresh salad.', '2026-12-25'],
+    ['floor-1', 'dinner', 4, 'Soft parathas.', '2026-12-21'],
+    ['floor-1', 'dinner', 4, 'Good pickle.', '2026-12-22'],
+    ['floor-1', 'dinner', 4, 'Warm dal fry.', '2026-12-23'],
+    ['floor-1', 'dinner', 4, 'Consistent.', '2026-12-24'],
+    ['floor-1', 'dinner', 4, 'Quick refill.', '2026-12-25'],
+
+    // 2nd Floor (15 votes — all 3 meals tied at 4.0!)
+    ['floor-2', 'breakfast', 4, 'Balanced morning.', '2026-12-21'],
+    ['floor-2', 'breakfast', 4, 'Clean plates.', '2026-12-22'],
+    ['floor-2', 'breakfast', 4, 'Solid sambar.', '2026-12-23'],
+    ['floor-2', 'breakfast', 4, 'Good poha.', '2026-12-24'],
+    ['floor-2', 'breakfast', 4, 'Hot upma.', '2026-12-25'],
+    ['floor-2', 'lunch', 4, 'Fair portions.', '2026-12-21'],
+    ['floor-2', 'lunch', 4, 'Nice roti.', '2026-12-22'],
+    ['floor-2', 'lunch', 4, 'Cold buttermilk.', '2026-12-23'],
+    ['floor-2', 'lunch', 4, 'Fresh rice.', '2026-12-24'],
+    ['floor-2', 'lunch', 4, 'Decent sabzi.', '2026-12-25'],
+    ['floor-2', 'dinner', 4, 'Comfort meal.', '2026-12-21'],
+    ['floor-2', 'dinner', 4, 'Hot dal.', '2026-12-22'],
+    ['floor-2', 'dinner', 4, 'Good curd.', '2026-12-23'],
+    ['floor-2', 'dinner', 4, 'Fast line.', '2026-12-24'],
+    ['floor-2', 'dinner', 4, 'Steady quality.', '2026-12-25'],
+
+    // 3rd Floor (only 3 votes -> below MIN_RATINGS = 5!)
+    ['floor-3', 'breakfast', 5, 'Crisp dosa.', '2026-12-23'],
+    ['floor-3', 'lunch', 3, 'Salty curry.', '2026-12-24'],
+    ['floor-3', 'dinner', 4, 'Good paratha.', '2026-12-25'],
+
+    // 4th Floor (16 votes — Dinner best, Breakfast worst)
+    ['floor-4', 'breakfast', 3, 'Idli was dense.', '2026-12-21'],
+    ['floor-4', 'breakfast', 3, 'Cold toast.', '2026-12-22'],
+    ['floor-4', 'breakfast', 4, 'Better poha.', '2026-12-23'],
+    ['floor-4', 'breakfast', 3, 'Late refill.', '2026-12-24'],
+    ['floor-4', 'breakfast', 3, 'Average morning.', '2026-12-25'],
+    ['floor-4', 'lunch', 4, 'Hot bhature.', '2026-12-21'],
+    ['floor-4', 'lunch', 5, 'Paneer was rich.', '2026-12-22'],
+    ['floor-4', 'lunch', 4, 'Good chaas.', '2026-12-23'],
+    ['floor-4', 'lunch', 5, 'Nice dal tadka.', '2026-12-24'],
+    ['floor-4', 'lunch', 4, 'Full plate.', '2026-12-25'],
+    ['floor-4', 'dinner', 5, 'Hot stuffed paratha.', '2026-12-21'],
+    ['floor-4', 'dinner', 5, 'Best curd and pickle.', '2026-12-22'],
+    ['floor-4', 'dinner', 4, 'Quick service.', '2026-12-23'],
+    ['floor-4', 'dinner', 5, 'Fresh roti batch.', '2026-12-24'],
+    ['floor-4', 'dinner', 5, 'Gulab jamun left!', '2026-12-25'],
+    ['floor-4', 'dinner', 4, 'Comforting.', '2026-12-26'],
+  ];
+
+  return rows.map(([floorId, mealId, score, note, dateIso], idx) => ({
+    id: `sample-${idx + 1}`,
+    dateIso,
+    mealId,
+    floorId,
+    score,
+    note,
+    updatedAt: `${dateIso}T12:00:00Z`,
+  }));
+}
+
+export const SAMPLE_RATINGS: RatingRecord[] = buildSampleRatings();

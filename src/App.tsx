@@ -3,47 +3,35 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowLeft, ArrowRight, Star } from 'lucide-react';
 import {
-  INITIAL_RATINGS,
+  FLOORS,
   MEAL_ORDER,
   MEALS,
+  RATING_DISCLAIMER,
+  SAMPLE_RATINGS,
   type MealId,
-  type RatingEntry,
+  type RatingRecord,
+  type RatingRecordMap,
 } from './data/menu';
 import {
-  computeMealAverage,
-  createRatingEntry,
-  formatRatingScore,
+  computeAllFloorVerdicts,
+  computeMealSummary,
   getNextMealId,
   getPrevMealId,
+  loadVotesFromStorage,
+  saveVotesToStorage,
+  upsertVoteRecord,
+  validateRatingDraft,
   type RatingDraft,
 } from './utils/ratings';
 import { WallAtmosphere } from './components/WallAtmosphere';
 import { Preloader } from './components/Preloader';
-import { Navbar } from './components/Navbar';
+import { Navbar, type ActiveSection } from './components/Navbar';
 import { FoodComposition } from './components/FoodComposition';
-import { RatingDrawer } from './components/RatingDrawer';
 import { MenuSlipModal } from './components/MenuSlipModal';
-import { FloorsSlipModal } from './components/FloorsSlipModal';
+import { RatingDialSection } from './components/RatingDialSection';
+import { FloorVerdictSection } from './components/FloorVerdictSection';
 
 gsap.registerPlugin(ScrollTrigger);
-
-const RATINGS_STORAGE_KEY = 'thali_hostel_ratings_v1';
-
-type ActiveModal = 'none' | 'rate' | 'menu' | 'floors';
-
-function loadInitialRatings(): RatingEntry[] {
-  try {
-    const raw = window.localStorage.getItem(RATINGS_STORAGE_KEY);
-    if (!raw) return INITIAL_RATINGS;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed as RatingEntry[];
-    }
-    return INITIAL_RATINGS;
-  } catch {
-    return INITIAL_RATINGS;
-  }
-}
 
 function getDesktopTitleClass(mealId: MealId): string {
   switch (mealId) {
@@ -70,20 +58,53 @@ export default function App() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
+  // Load real browser votes only — never invent real ratings, never mix with demo data
+  const initialLoad = useMemo(
+    () => loadVotesFromStorage(typeof window !== 'undefined' ? window.localStorage : null),
+    [],
+  );
+
+  const [realVotes, setRealVotes] = useState<RatingRecordMap>(initialLoad.records);
+  const [storageError, setStorageError] = useState<string | undefined>(initialLoad.error);
+  const [demoMode, setDemoMode] = useState<boolean>(false);
+
   const [activeMealId, setActiveMealId] = useState<MealId>('breakfast');
-  const [ratings, setRatings] = useState<RatingEntry[]>(loadInitialRatings);
-  const [activeModal, setActiveModal] = useState<ActiveModal>('none');
-  const [rateTargetMeal, setRateTargetMeal] = useState<MealId>('breakfast');
+  const [activeSection, setActiveSection] = useState<ActiveSection>('hero');
+  const [menuOpen, setMenuOpen] = useState<boolean>(false);
+  const [preferredRateMealId, setPreferredRateMealId] = useState<MealId>('breakfast');
+  const [preferredRateFloorId, setPreferredRateFloorId] = useState<string>(FLOORS[1].id);
+  const [activeVerdictFloorId, setActiveVerdictFloorId] = useState<string>(FLOORS[0].id);
 
   const headlineRef = useRef<HTMLDivElement>(null);
   const swipeStartX = useRef<number | null>(null);
   const swipeStartY = useRef<number | null>(null);
 
   const activeMeal = MEALS[activeMealId];
-  const mealStats = useMemo(
-    () => computeMealAverage(ratings, activeMealId),
-    [ratings, activeMealId],
+
+  // Keep demo data strictly isolated from real browser ratings
+  const activeRecords: RatingRecord[] = useMemo(
+    () => (demoMode ? SAMPLE_RATINGS : Object.values(realVotes)),
+    [demoMode, realVotes],
   );
+
+  const heroMealSummary = useMemo(
+    () => computeMealSummary(activeRecords, activeMealId),
+    [activeRecords, activeMealId],
+  );
+
+  const floorVerdicts = useMemo(
+    () => computeAllFloorVerdicts(activeRecords),
+    [activeRecords],
+  );
+
+  const activeVerdictFloor =
+    FLOORS.find((f) => f.id === activeVerdictFloorId) ?? FLOORS[0];
+
+  const navbarLogoColor = useMemo(() => {
+    if (activeSection === 'rate') return '#FBE7C2';
+    if (activeSection === 'verdict') return activeVerdictFloor.posterUiColor;
+    return activeMeal.uiColor;
+  }, [activeSection, activeMeal.uiColor, activeVerdictFloor.posterUiColor]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -92,17 +113,49 @@ export default function App() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  // Track which full-screen section is currently in view for Navbar highlight & logo contrast
   useEffect(() => {
-    try {
-      window.localStorage.setItem(RATINGS_STORAGE_KEY, JSON.stringify(ratings));
-    } catch {
-      // Ignore storage quota errors in private browsing
-    }
-  }, [ratings]);
+    const updateActiveSection = () => {
+      const rateEl = document.getElementById('rate');
+      const verdictEl = document.getElementById('verdict');
+      const marker = window.scrollY + window.innerHeight * 0.35;
 
-  const selectMeal = useCallback((mealId: MealId) => {
-    setActiveMealId(mealId);
+      if (verdictEl && marker >= verdictEl.offsetTop) {
+        setActiveSection('verdict');
+      } else if (rateEl && marker >= rateEl.offsetTop) {
+        setActiveSection('rate');
+      } else {
+        setActiveSection('hero');
+      }
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('resize', updateActiveSection);
+    return () => {
+      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('resize', updateActiveSection);
+    };
   }, []);
+
+  const scrollToElement = useCallback(
+    (id: string) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    },
+    [reducedMotion],
+  );
+
+  const selectMeal = useCallback(
+    (mealId: MealId, shouldScrollHero = false) => {
+      setActiveMealId(mealId);
+      if (shouldScrollHero) {
+        scrollToElement('hero');
+      }
+    },
+    [scrollToElement],
+  );
 
   const handleNextMeal = useCallback(() => {
     setActiveMealId((curr) => getNextMealId(curr));
@@ -112,27 +165,71 @@ export default function App() {
     setActiveMealId((curr) => getPrevMealId(curr));
   }, []);
 
-  const openRateFor = useCallback((mealId: MealId) => {
-    setRateTargetMeal(mealId);
-    setActiveModal('rate');
-  }, []);
+  const jumpToRateFor = useCallback(
+    (mealId: MealId, floorId?: string) => {
+      setPreferredRateMealId(mealId);
+      if (floorId) setPreferredRateFloorId(floorId);
+      scrollToElement('rate');
+    },
+    [scrollToElement],
+  );
 
-  const handleSubmitRating = useCallback((draft: RatingDraft) => {
-    const entry = createRatingEntry(
-      draft,
-      new Date().toISOString(),
-      `user-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    );
-    setRatings((prev) => [entry, ...prev]);
-    setActiveMealId(draft.mealId);
-  }, []);
+  const jumpToVerdictFor = useCallback(
+    (floorId?: string) => {
+      if (floorId) setActiveVerdictFloorId(floorId);
+      scrollToElement('verdict');
+    },
+    [scrollToElement],
+  );
 
-  // Keyboard navigation (ArrowLeft / ArrowRight) when no modal is open
+  const handleSubmitVote = useCallback(
+    (draft: RatingDraft) => {
+      const now = new Date();
+      const validation = validateRatingDraft(draft, now);
+      if (!validation.ok) {
+        return { ok: false, error: validation.error };
+      }
+
+      const { next, record, replaced, previousFloorId } = upsertVoteRecord(
+        realVotes,
+        draft,
+        now.toISOString(),
+      );
+
+      const saveRes = saveVotesToStorage(
+        typeof window !== 'undefined' ? window.localStorage : null,
+        next,
+      );
+
+      setRealVotes(next);
+      setStorageError(saveRes.ok ? undefined : saveRes.error);
+
+      return {
+        ok: true,
+        record,
+        replaced,
+        previousFloorId,
+        savedOk: saveRes.ok,
+        saveError: saveRes.error,
+      };
+    },
+    [realVotes],
+  );
+
+  // Keyboard navigation (ArrowLeft / ArrowRight) strictly when near hero and no modal/input focused
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (activeModal !== 'none') return;
+      if (menuOpen) return;
+      if (window.scrollY > window.innerHeight * 0.5) return;
       const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT')
+      ) {
+        return;
+      }
       if (event.key === 'ArrowRight') {
         event.preventDefault();
         handleNextMeal();
@@ -143,7 +240,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeModal, handleNextMeal, handlePrevMeal]);
+  }, [menuOpen, handleNextMeal, handlePrevMeal]);
 
   // Subtle heavy settle on the giant headline behind the food when switching meals
   useEffect(() => {
@@ -160,7 +257,7 @@ export default function App() {
 
   // Horizontal touch / pointer swipe on the hero stage
   const handlePointerDown = (event: React.PointerEvent<HTMLElement>) => {
-    if (activeModal !== 'none') return;
+    if (menuOpen) return;
     if ((event.target as HTMLElement).closest('button, a, input')) return;
     swipeStartX.current = event.clientX;
     swipeStartY.current = event.clientY;
@@ -180,11 +277,7 @@ export default function App() {
   };
 
   return (
-    <div
-      className="relative min-h-[100dvh] w-full overflow-hidden wall-transition select-none"
-      style={{ backgroundColor: activeMeal.wallColor }}
-      data-active-meal={activeMealId}
-    >
+    <div className="relative min-h-[100dvh] w-full overflow-x-hidden select-none">
       {!preloaderDone && (
         <Preloader
           reducedMotion={reducedMotion}
@@ -194,26 +287,31 @@ export default function App() {
 
       <Navbar
         activeMealId={activeMealId}
-        onSelectMeal={selectMeal}
-        onOpenMenu={() => setActiveModal('menu')}
-        onOpenFloors={() => setActiveModal('floors')}
-        onOpenRate={() => openRateFor(activeMealId)}
+        activeSection={activeSection}
+        logoColor={navbarLogoColor}
+        onSelectMeal={(mealId) => selectMeal(mealId, true)}
+        onOpenMenu={() => setMenuOpen(true)}
+        onJumpToVerdict={() => jumpToVerdictFor()}
+        onJumpToRate={() => jumpToRateFor(activeMealId)}
         onResetHome={() => {
-          setActiveModal('none');
-          selectMeal('breakfast');
+          setMenuOpen(false);
+          selectMeal('breakfast', true);
         }}
         hideLogo={!preloaderDone}
       />
 
       {/* Full-screen single-meal hero */}
       <main
+        id="hero"
+        data-active-meal={activeMealId}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerCancel={() => {
           swipeStartX.current = null;
           swipeStartY.current = null;
         }}
-        className="relative min-h-[100dvh] w-full flex flex-col justify-between pt-[56px] md:pt-[68px] pb-4 sm:pb-6 md:pb-8 touch-pan-y"
+        className="relative min-h-[100dvh] w-full flex flex-col justify-between overflow-hidden wall-transition pt-[56px] md:pt-[68px] pb-4 sm:pb-6 md:pb-8 touch-pan-y"
+        style={{ backgroundColor: activeMeal.wallColor }}
         aria-label={`${activeMeal.label} mess menu`}
       >
         <WallAtmosphere meal={activeMeal} />
@@ -266,7 +364,7 @@ export default function App() {
           style={{ color: activeMeal.uiColor }}
         >
           {/* Desktop 3-zone bar */}
-          <div className="hidden md:grid grid-cols-[1.25fr_auto_1fr] items-end gap-6 w-full">
+          <div className="hidden md:grid grid-cols-[1.2fr_auto_1.15fr] items-end gap-6 w-full">
             {/* Bottom left: Big serving time + calm 2-line dish summary */}
             <div className="min-w-0">
               <div className="font-display text-[clamp(2.9rem,4.5vw,4.2rem)] leading-[0.88] tracking-[-0.01em] tabular-nums transition-colors duration-700">
@@ -284,7 +382,11 @@ export default function App() {
             </div>
 
             {/* Bottom center: Underlined text switcher with arrows */}
-            <div className="flex items-center justify-center gap-4 pb-1" role="tablist" aria-label="Switch meal">
+            <div
+              className="flex items-center justify-center gap-4 pb-1"
+              role="tablist"
+              aria-label="Switch meal"
+            >
               <button
                 type="button"
                 onClick={handlePrevMeal}
@@ -338,45 +440,67 @@ export default function App() {
               </button>
             </div>
 
-            {/* Bottom right: Price-free floor average + cream CTA button with dark bottom edge */}
-            <div className="flex items-center justify-end gap-5">
-              <button
-                type="button"
-                onClick={() => setActiveModal('floors')}
-                className="flex items-baseline gap-1.5 tabular-nums hover:opacity-85 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-4"
-                style={{ outlineColor: activeMeal.uiColor }}
-                aria-label={`Floor average ${formatRatingScore(mealStats.average)} out of 5 across ${mealStats.count} votes. Open floor breakdown.`}
-              >
-                <Star
-                  className="w-6 h-6 self-center -translate-y-[1px]"
-                  style={{ fill: activeMeal.uiColor, color: activeMeal.uiColor }}
-                  aria-hidden="true"
-                />
-                <span className="font-display text-[clamp(2.4rem,3.6vw,3.3rem)] leading-[0.88]">
-                  {formatRatingScore(mealStats.average)}
-                </span>
-              </button>
+            {/* Bottom right: Strict threshold-gated rating + disclaimer + cream CTA button */}
+            <div className="flex flex-col items-end gap-1.5 min-w-0">
+              <div className="flex items-center justify-end gap-4">
+                <button
+                  type="button"
+                  onClick={() => jumpToVerdictFor()}
+                  className="text-right hover:opacity-85 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-4"
+                  style={{ outlineColor: activeMeal.uiColor }}
+                >
+                  {heroMealSummary.hasEnough && heroMealSummary.average !== null ? (
+                    <span className="flex flex-col items-end">
+                      {demoMode && (
+                        <span className="px-1.5 py-0.5 mb-0.5 bg-[#360A0D] text-[#FBE7C2] text-[10px] font-bold tracking-[0.06em] uppercase">
+                          SAMPLE DATA
+                        </span>
+                      )}
+                      <span className="flex items-baseline gap-1.5 tabular-nums">
+                        <Star
+                          className="w-5 h-5 self-center -translate-y-[1px]"
+                          style={{ fill: activeMeal.uiColor, color: activeMeal.uiColor }}
+                          aria-hidden="true"
+                        />
+                        <span className="font-display text-[clamp(2.2rem,3.4vw,3.1rem)] leading-[0.88]">
+                          {heroMealSummary.average.toFixed(1)}
+                        </span>
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="block text-[13px] font-bold leading-tight max-w-[18ch]">
+                      {heroMealSummary.statusText}
+                    </span>
+                  )}
+                </button>
 
-              <button
-                type="button"
-                onClick={() => openRateFor(activeMealId)}
-                className="thali-cta-btn px-7 py-3.5 rounded-[8px] text-[15px] font-bold tracking-[0.01em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2"
-                style={{ outlineColor: activeMeal.uiColor }}
+                <button
+                  type="button"
+                  onClick={() => jumpToRateFor(activeMealId)}
+                  className="thali-cta-btn px-6 py-3.5 rounded-[8px] text-[15px] font-bold tracking-[0.01em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 shrink-0"
+                  style={{ outlineColor: activeMeal.uiColor }}
+                >
+                  Rate this meal
+                </button>
+              </div>
+              <p
+                className="text-[11px] leading-snug text-right max-w-[44ch]"
+                style={{ color: activeMeal.uiMutedColor }}
               >
-                Rate this meal
-              </button>
+                {RATING_DISCLAIMER}
+              </p>
             </div>
           </div>
 
           {/* Phone layout (360x640 optimized): thumb-friendly stacked bottom controls */}
-          <div className="flex md:hidden flex-col gap-3 w-full">
+          <div className="flex md:hidden flex-col gap-2.5 w-full">
             <div className="flex items-end justify-between gap-3">
-              <div className="min-w-0 flex-1 pr-2">
-                <div className="font-display text-[2.3rem] leading-[0.88] tabular-nums">
+              <div className="min-w-0 flex-1 pr-1">
+                <div className="font-display text-[2.15rem] leading-[0.88] tabular-nums">
                   {activeMeal.servingTimeBig}
                 </div>
                 <p
-                  className="mt-1 text-[12px] leading-[1.28] font-medium"
+                  className="mt-1 text-[11.5px] leading-[1.26] font-medium"
                   style={{ color: activeMeal.uiMutedColor }}
                 >
                   {activeMeal.tagline}
@@ -385,20 +509,41 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => setActiveModal('floors')}
-                className="flex items-center gap-1 shrink-0 tabular-nums"
-                aria-label={`Floor average ${formatRatingScore(mealStats.average)} out of 5`}
+                onClick={() => jumpToVerdictFor()}
+                className="flex flex-col items-end shrink-0 max-w-[148px] text-right"
               >
-                <Star
-                  className="w-5 h-5"
-                  style={{ fill: activeMeal.uiColor, color: activeMeal.uiColor }}
-                  aria-hidden="true"
-                />
-                <span className="font-display text-[2.1rem] leading-none">
-                  {formatRatingScore(mealStats.average)}
-                </span>
+                {heroMealSummary.hasEnough && heroMealSummary.average !== null ? (
+                  <>
+                    {demoMode && (
+                      <span className="px-1.5 py-0.5 mb-0.5 bg-[#360A0D] text-[#FBE7C2] text-[9px] font-bold tracking-[0.05em] uppercase">
+                        SAMPLE DATA
+                      </span>
+                    )}
+                    <span className="flex items-center gap-1 tabular-nums">
+                      <Star
+                        className="w-4 h-4"
+                        style={{ fill: activeMeal.uiColor, color: activeMeal.uiColor }}
+                        aria-hidden="true"
+                      />
+                      <span className="font-display text-[1.9rem] leading-none">
+                        {heroMealSummary.average.toFixed(1)}
+                      </span>
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-[11px] font-bold leading-tight">
+                    {heroMealSummary.statusText}
+                  </span>
+                )}
               </button>
             </div>
+
+            <p
+              className="text-[10.5px] leading-snug"
+              style={{ color: activeMeal.uiMutedColor }}
+            >
+              {RATING_DISCLAIMER}
+            </p>
 
             {/* Underlined meal switcher near thumb */}
             <div className="flex items-center justify-between gap-1" role="tablist" aria-label="Switch meal">
@@ -453,7 +598,7 @@ export default function App() {
             {/* Full-width cream button at the bottom */}
             <button
               type="button"
-              onClick={() => openRateFor(activeMealId)}
+              onClick={() => jumpToRateFor(activeMealId)}
               className="thali-cta-btn w-full py-3 px-6 rounded-[8px] text-[15px] font-bold tracking-[0.01em] whitespace-nowrap"
             >
               Rate this meal
@@ -462,26 +607,35 @@ export default function App() {
         </footer>
       </main>
 
-      <RatingDrawer
-        open={activeModal === 'rate'}
-        initialMealId={rateTargetMeal}
-        onClose={() => setActiveModal('none')}
-        onSubmit={handleSubmitRating}
+      {/* Connected Sections A & B: Analog kitchen-scale Rating Dial + Stamped "RATED" paper slip */}
+      <RatingDialSection
+        realVotes={realVotes}
+        storageError={storageError}
+        demoMode={demoMode}
+        onToggleDemo={() => setDemoMode((prev) => !prev)}
+        preferredMealId={preferredRateMealId}
+        preferredFloorId={preferredRateFloorId}
+        onSubmitVote={handleSubmitVote}
+        onJumpToVerdict={(floorId) => jumpToVerdictFor(floorId)}
+        reducedMotion={reducedMotion}
+      />
+
+      {/* Connected Section C: Full-screen Floor Verdict posters that tear down the middle */}
+      <FloorVerdictSection
+        verdicts={floorVerdicts}
+        activeFloorId={activeVerdictFloorId}
+        onChangeFloor={setActiveVerdictFloorId}
+        demoMode={demoMode}
+        onToggleDemo={() => setDemoMode((prev) => !prev)}
+        onRateFloor={(floorId) => jumpToRateFor(activeMealId, floorId)}
+        reducedMotion={reducedMotion}
       />
 
       <MenuSlipModal
-        open={activeModal === 'menu'}
+        open={menuOpen}
         activeMealId={activeMealId}
-        onClose={() => setActiveModal('none')}
-        onSelectMeal={selectMeal}
-      />
-
-      <FloorsSlipModal
-        open={activeModal === 'floors'}
-        activeMealId={activeMealId}
-        ratings={ratings}
-        onClose={() => setActiveModal('none')}
-        onOpenRate={openRateFor}
+        onClose={() => setMenuOpen(false)}
+        onSelectMeal={(mealId) => selectMeal(mealId, true)}
       />
     </div>
   );

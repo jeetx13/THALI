@@ -2,32 +2,37 @@ import { Star } from 'lucide-react';
 import { MEAL_ORDER, MEALS, type MealId } from '../data/menu';
 import { BrandMark } from './BrandMark';
 
+export type ActiveSection = 'hero' | 'rate' | 'verdict';
+
 interface NavbarProps {
   activeMealId: MealId;
+  activeSection: ActiveSection;
+  logoColor: string;
   onSelectMeal: (mealId: MealId) => void;
   onOpenMenu: () => void;
-  onOpenFloors: () => void;
-  onOpenRate: () => void;
+  onJumpToVerdict: () => void;
+  onJumpToRate: () => void;
   onResetHome: () => void;
   hideLogo?: boolean;
 }
 
 /**
  * Top bar framed by a brushed steel rail with separate zig-zag hanging paper meal tokens.
- * Active meal token renders in bold red; "Rate" hangs on the right as a cream ticket.
+ * Active section/meal token renders in bold red; "Rate" hangs on the right as a cream ticket.
  */
 export function Navbar({
   activeMealId,
+  activeSection,
+  logoColor,
   onSelectMeal,
   onOpenMenu,
-  onOpenFloors,
-  onOpenRate,
+  onJumpToVerdict,
+  onJumpToRate,
   onResetHome,
   hideLogo = false,
 }: NavbarProps) {
-  const activeMeal = MEALS[activeMealId];
-  const isLunch = activeMealId === 'lunch';
-  const activeTicketBg = isLunch ? '#7D1209' : '#BF2413';
+  const isLunchHero = activeSection === 'hero' && activeMealId === 'lunch';
+  const activeTicketBg = isLunchHero ? '#7D1209' : '#BF2413';
 
   return (
     <header className="fixed top-0 inset-x-0 z-40 pointer-events-none">
@@ -44,19 +49,19 @@ export function Navbar({
           className={`pointer-events-auto mt-2 sm:mt-3 focus-visible:outline-2 focus-visible:outline-offset-4 transition-opacity duration-300 shrink-0 ${
             hideLogo ? 'opacity-0' : 'opacity-100'
           }`}
-          style={{ outlineColor: activeMeal.uiColor }}
+          style={{ outlineColor: logoColor }}
         >
-          <BrandMark color={activeMeal.uiColor} />
+          <BrandMark color={logoColor} />
         </button>
 
         {/* Center: Separate hanging paper meal tokens with serrated bottom edges */}
         <nav
-          aria-label="Meal tokens"
+          aria-label="Site sections"
           className="hidden md:flex items-start gap-[5px] pointer-events-auto"
         >
           {MEAL_ORDER.map((mealId, index) => {
             const meal = MEALS[mealId];
-            const isActive = mealId === activeMealId;
+            const isActive = activeSection === 'hero' && mealId === activeMealId;
             return (
               <button
                 key={mealId}
@@ -92,17 +97,24 @@ export function Navbar({
 
           <button
             type="button"
-            onClick={onOpenFloors}
+            onClick={onJumpToVerdict}
+            aria-current={activeSection === 'verdict' ? 'page' : undefined}
             className="ticket-zigzag ticket-hang focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: '#FBE7C2' }}
           >
-            <span className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[52px] min-w-[96px] px-5 pb-[7px] text-[15px] font-bold tracking-[0.01em] whitespace-nowrap bg-[#FBE7C2] text-[#4A0F12] hover:bg-[#FFF2D8] transition-colors">
-              Floors
+            <span
+              className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[52px] min-w-[100px] px-5 pb-[7px] text-[15px] font-bold tracking-[0.01em] whitespace-nowrap transition-colors duration-300"
+              style={{
+                backgroundColor: activeSection === 'verdict' ? '#360A0D' : '#FBE7C2',
+                color: activeSection === 'verdict' ? '#FBE7C2' : '#4A0F12',
+              }}
+            >
+              Verdict
             </span>
           </button>
         </nav>
 
-        {/* Compact mobile hanging paper tokens (Menu + Floors) */}
+        {/* Compact mobile hanging paper tokens (Menu + Verdict) */}
         <nav
           aria-label="Mobile menu links"
           className="flex md:hidden items-start gap-[4px] pointer-events-auto"
@@ -113,18 +125,25 @@ export function Navbar({
             className="ticket-zigzag focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: '#FBE7C2' }}
           >
-            <span className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[42px] px-3.5 pb-[6px] text-[13px] font-bold whitespace-nowrap bg-[#FBE7C2] text-[#4A0F12]">
+            <span className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[42px] px-3 pb-[6px] text-[12.5px] font-bold whitespace-nowrap bg-[#FBE7C2] text-[#4A0F12]">
               Menu
             </span>
           </button>
           <button
             type="button"
-            onClick={onOpenFloors}
+            onClick={onJumpToVerdict}
+            aria-current={activeSection === 'verdict' ? 'page' : undefined}
             className="ticket-zigzag focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: '#FBE7C2' }}
           >
-            <span className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[42px] px-3.5 pb-[6px] text-[13px] font-bold whitespace-nowrap bg-[#FBE7C2] text-[#4A0F12]">
-              Floors
+            <span
+              className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[42px] px-3 pb-[6px] text-[12.5px] font-bold whitespace-nowrap transition-colors"
+              style={{
+                backgroundColor: activeSection === 'verdict' ? '#360A0D' : '#FBE7C2',
+                color: activeSection === 'verdict' ? '#FBE7C2' : '#4A0F12',
+              }}
+            >
+              Verdict
             </span>
           </button>
         </nav>
@@ -132,13 +151,27 @@ export function Navbar({
         {/* Right: Hanging cream paper ticket "Rate" button */}
         <button
           type="button"
-          onClick={onOpenRate}
+          onClick={onJumpToRate}
+          aria-current={activeSection === 'rate' ? 'page' : undefined}
           className="ticket-zigzag ticket-hang pointer-events-auto shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{ outlineColor: '#FBE7C2' }}
-          aria-label="Rate a meal"
+          aria-label="Go to rating dial"
         >
-          <span className="ticket-zigzag-wide ticket-paper-texture flex items-center justify-center gap-1.5 sm:gap-2 h-[42px] md:h-[52px] min-w-[78px] md:min-w-[144px] px-3.5 md:px-6 pb-[6px] md:pb-[7px] text-[13px] md:text-[15px] font-bold tracking-[0.01em] whitespace-nowrap bg-[#FBE7C2] text-[#4A0F12] hover:bg-[#FFF2D8] transition-colors">
-            <Star className="w-3.5 h-3.5 md:w-4 md:h-4 fill-[#4A0F12] text-[#4A0F12]" aria-hidden="true" />
+          <span
+            className="ticket-zigzag-wide ticket-paper-texture flex items-center justify-center gap-1.5 sm:gap-2 h-[42px] md:h-[52px] min-w-[74px] md:min-w-[138px] px-3 md:px-6 pb-[6px] md:pb-[7px] text-[12.5px] md:text-[15px] font-bold tracking-[0.01em] whitespace-nowrap transition-colors duration-300"
+            style={{
+              backgroundColor: activeSection === 'rate' ? '#360A0D' : '#FBE7C2',
+              color: activeSection === 'rate' ? '#FBE7C2' : '#4A0F12',
+            }}
+          >
+            <Star
+              className="w-3.5 h-3.5 md:w-4 md:h-4"
+              style={{
+                fill: activeSection === 'rate' ? '#FBE7C2' : '#4A0F12',
+                color: activeSection === 'rate' ? '#FBE7C2' : '#4A0F12',
+              }}
+              aria-hidden="true"
+            />
             <span>Rate</span>
           </span>
         </button>
