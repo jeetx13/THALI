@@ -28,6 +28,7 @@ import { Preloader } from './components/Preloader';
 import { Navbar, type ActiveSection } from './components/Navbar';
 import { FoodComposition } from './components/FoodComposition';
 import { MenuBookSection } from './components/MenuBookSection';
+import { DishRangeSection } from './components/DishRangeSection';
 import { RatingDialSection } from './components/RatingDialSection';
 import { FloorVerdictSection } from './components/FloorVerdictSection';
 
@@ -69,6 +70,7 @@ export default function App() {
   const [demoMode, setDemoMode] = useState<boolean>(false);
 
   const [activeMealId, setActiveMealId] = useState<MealId>('breakfast');
+  const [activeRangeMealId, setActiveRangeMealId] = useState<MealId>('lunch');
   const [activeSection, setActiveSection] = useState<ActiveSection>('hero');
   const [preferredRateMealId, setPreferredRateMealId] = useState<MealId>('breakfast');
   const [preferredRateFloorId, setPreferredRateFloorId] = useState<string>(FLOORS[1].id);
@@ -100,10 +102,11 @@ export default function App() {
     FLOORS.find((f) => f.id === activeVerdictFloorId) ?? FLOORS[0];
 
   const navbarLogoColor = useMemo(() => {
+    if (activeSection === 'range') return activeRangeMealId === 'breakfast' ? '#4A0F12' : '#FBE7C2';
     if (activeSection === 'menu' || activeSection === 'rate') return '#FBE7C2';
     if (activeSection === 'verdict') return activeVerdictFloor.posterUiColor;
     return activeMeal.uiColor;
-  }, [activeSection, activeMeal.uiColor, activeVerdictFloor.posterUiColor]);
+  }, [activeSection, activeRangeMealId, activeMeal.uiColor, activeVerdictFloor.posterUiColor]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -116,6 +119,7 @@ export default function App() {
   useEffect(() => {
     const updateActiveSection = () => {
       const menuEl = document.getElementById('menu-book');
+      const rangeEl = document.getElementById('dish-range');
       const rateEl = document.getElementById('rate');
       const verdictEl = document.getElementById('verdict');
       const marker = window.scrollY + window.innerHeight * 0.35;
@@ -124,6 +128,8 @@ export default function App() {
         setActiveSection('verdict');
       } else if (rateEl && marker >= rateEl.offsetTop) {
         setActiveSection('rate');
+      } else if (rangeEl && marker >= rangeEl.offsetTop) {
+        setActiveSection('range');
       } else if (menuEl && marker >= menuEl.offsetTop) {
         setActiveSection('menu');
       } else {
@@ -614,6 +620,13 @@ export default function App() {
         onRateMeal={(mealId) => jumpToRateFor(mealId)}
         reducedMotion={reducedMotion}
         isKeyboardActive={activeSection === 'menu'}
+      />
+
+      {/* Bento dish range section after the Menu Book: Breakfast / Lunch / Dinner tabs with flipping cards */}
+      <DishRangeSection
+        onRateMeal={(mealId) => jumpToRateFor(mealId)}
+        onActiveMealWallChange={setActiveRangeMealId}
+        reducedMotion={reducedMotion}
       />
 
       {/* Connected Sections A & B: Analog kitchen-scale Rating Dial + Stamped "RATED" paper slip */}
