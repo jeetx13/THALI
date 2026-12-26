@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "THALI — Hostel Mess Menu & Floor Ratings",
+  "description": "This week's hostel mess menu for breakfast, lunch, and dinner, rated by every hostel floor.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
