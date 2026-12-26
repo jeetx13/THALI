@@ -20,12 +20,19 @@ import {
   getLatestStartedSlot,
   getNextMealId,
   getPrevMealId,
-  loadVotesFromStorage,
-  saveVotesToStorage,
-  upsertVoteRecord,
+  makeRatingDocId,
+  makeVoteKey,
   validateRatingDraft,
   type RatingDraft,
+  type RatingsSyncState,
 } from './utils/ratings';
+import { testConnection } from './firebase';
+import {
+  classifyFirebaseError,
+  saveRatingToFirestore,
+  startAnonymousAuth,
+  subscribeToCurrentWeekRatings,
+} from './services/ratingsService';
 import { WallAtmosphere } from './components/WallAtmosphere';
 import { Preloader } from './components/Preloader';
 import { Navbar, type ActiveSection } from './components/Navbar';
@@ -63,14 +70,18 @@ export default function App() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
-  // Load real browser votes only — never invent real ratings, never mix with demo data
-  const initialLoad = useMemo(
-    () => loadVotesFromStorage(typeof window !== 'undefined' ? window.localStorage : null),
-    [],
+  // Shared live Firestore ratings (never mix with demo data, never fall back to fake data)
+  const [authUid, setAuthUid] = useState<string | null>(null);
+  const [sharedRatings, setSharedRatings] = useState<RatingRecord[]>([]);
+  const [myVotes, setMyVotes] = useState<RatingRecordMap>({});
+  const [syncState, setSyncState] = useState<RatingsSyncState>(() =>
+    typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'loading',
   );
-
-  const [realVotes, setRealVotes] = useState<RatingRecordMap>(initialLoad.records);
-  const [storageError, setStorageError] = useState<string | undefined>(initialLoad.error);
+  const [syncError, setSyncError] = useState<string | undefined>(undefined);
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true,
+  );
   const [demoMode, setDemoMode] = useState<boolean>(false);
 
   const [activeMealId, setActiveMealId] = useState<MealId>('breakfast');
@@ -88,16 +99,24 @@ export default function App() {
   const todayMenu = useMemo(() => WEEKLY_MENU[getTodayDayIndexIst(new Date())], []);
   const todayMealDishesText = `${todayMenu[activeMealId].join(', ')}.`;
 
-  // Keep demo data strictly isolated from real browser ratings
+  // Keep demo data strictly isolated from live Firestore ratings
   const activeRecords: RatingRecord[] = useMemo(
-    () => (demoMode ? SAMPLE_RATINGS : Object.values(realVotes)),
-    [demoMode, realVotes],
+    () => (demoMode ? SAMPLE_RATINGS : sharedRatings),
+    [demoMode, sharedRatings],
   );
 
   const heroMealSummary = useMemo(
     () => computeMealSummary(activeRecords, activeMealId),
     [activeRecords, activeMealId],
   );
+
+  const heroStatusText = !demoMode && syncState !== 'ready'
+    ? syncState === 'loading'
+      ? 'Loading ratings…'
+      : syncState === 'offline'
+        ? 'Offline — ratings paused'
+        : 'Ratings unavailable'
+    : heroMealSummary.statusText;
 
   const floorVerdicts = useMemo(
     () => computeAllFloorVerdicts(activeRecords),
@@ -121,6 +140,76 @@ export default function App() {
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
+
+  // Track browser online / offline status
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      setSyncError(undefined);
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+      setSyncState('offline');
+      setSyncError('You are offline. Live ratings will sync once you reconnect.');
+    };
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  // Boot connectivity check + silent Firebase Anonymous Auth (no login screen)
+  useEffect(() => {
+    void testConnection();
+    const unsubscribe = startAnonymousAuth({
+      onReady: (user) => {
+        setAuthUid(user.uid);
+        setSyncError(undefined);
+      },
+      onError: (error) => {
+        const classified = classifyFirebaseError(error);
+        setSyncState(classified.kind);
+        setSyncError(classified.message);
+      },
+    });
+    return unsubscribe;
+  }, []);
+
+  // Live Firestore listener scoped strictly to the current Asia/Kolkata week
+  useEffect(() => {
+    if (!authUid) return;
+    if (!isOnline) {
+      setSyncState('offline');
+      setSyncError('You are offline. Live ratings will sync once you reconnect.');
+      return;
+    }
+
+    setSyncState('loading');
+    const unsubscribe = subscribeToCurrentWeekRatings({
+      now: new Date(),
+      uid: authUid,
+      onData: ({ sharedRecords, myVotes: ownVotes, fromCache }) => {
+        setSharedRatings(sharedRecords);
+        setMyVotes(ownVotes);
+        if (fromCache && typeof navigator !== 'undefined' && !navigator.onLine) {
+          setSyncState('offline');
+          setSyncError('You are offline. Showing cached data paused until reconnect.');
+        } else {
+          setSyncState('ready');
+          setSyncError(undefined);
+        }
+      },
+      onError: (error) => {
+        const classified = classifyFirebaseError(error);
+        setSyncState(classified.kind);
+        setSyncError(classified.message);
+      },
+    });
+
+    return unsubscribe;
+  }, [authUid, isOnline]);
 
   // Track which full-screen section is currently in view for Navbar highlight & logo contrast
   useEffect(() => {
@@ -201,37 +290,62 @@ export default function App() {
   );
 
   const handleSubmitVote = useCallback(
-    (draft: RatingDraft) => {
+    async (draft: RatingDraft) => {
       const now = new Date();
       const validation = validateRatingDraft(draft, now);
       if (!validation.ok) {
         return { ok: false, error: validation.error };
       }
 
-      const { next, record, replaced, previousFloorId } = upsertVoteRecord(
-        realVotes,
-        draft,
-        now.toISOString(),
-      );
+      if (!isOnline || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+        setSyncState('offline');
+        const message = 'You are offline. Your rating was not saved — reconnect and try again.';
+        setSyncError(message);
+        return { ok: false, error: message };
+      }
 
-      const saveRes = saveVotesToStorage(
-        typeof window !== 'undefined' ? window.localStorage : null,
-        next,
-      );
+      if (!authUid) {
+        const message =
+          syncError ?? 'Still connecting to anonymous ratings session. Please try again.';
+        return { ok: false, error: message };
+      }
 
-      setRealVotes(next);
-      setStorageError(saveRes.ok ? undefined : saveRes.error);
-
-      return {
-        ok: true,
-        record,
-        replaced,
-        previousFloorId,
-        savedOk: saveRes.ok,
-        saveError: saveRes.error,
-      };
+      const existing = myVotes[makeVoteKey(draft.dateIso, draft.mealId)];
+      setIsSaving(true);
+      try {
+        const docId = await saveRatingToFirestore(authUid, draft);
+        const record: RatingRecord = {
+          id: docId || makeRatingDocId(authUid, draft.dateIso, draft.mealId),
+          dateIso: draft.dateIso,
+          mealId: draft.mealId,
+          floorId: draft.floorId,
+          score: draft.score,
+          updatedAt: now.toISOString(),
+        };
+        return {
+          ok: true,
+          record,
+          replaced: Boolean(existing),
+          previousFloorId: existing?.floorId,
+        };
+      } catch (error) {
+        const classified = classifyFirebaseError(error);
+        if (classified.kind === 'offline') {
+          setSyncState('offline');
+          setSyncError(classified.message);
+        }
+        return {
+          ok: false,
+          error:
+            classified.kind === 'offline'
+              ? 'Save failed — you appear to be offline. Please reconnect and try again.'
+              : `Save failed — ${classified.message}`,
+        };
+      } finally {
+        setIsSaving(false);
+      }
     },
-    [realVotes],
+    [authUid, isOnline, myVotes, syncError],
   );
 
   // Keyboard navigation (ArrowLeft / ArrowRight) strictly when near hero and no input focused
@@ -470,7 +584,11 @@ export default function App() {
                   className="text-right hover:opacity-85 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-4"
                   style={{ outlineColor: activeMeal.uiColor }}
                 >
-                  {heroMealSummary.hasEnough && heroMealSummary.average !== null ? (
+                  {!demoMode && syncState !== 'ready' ? (
+                    <span className="block text-[13px] font-bold leading-tight whitespace-nowrap">
+                      {heroStatusText}
+                    </span>
+                  ) : heroMealSummary.hasEnough && heroMealSummary.average !== null ? (
                     <span className="flex flex-col items-end">
                       {demoMode && (
                         <span className="px-1.5 py-0.5 mb-0.5 bg-[#360A0D] text-[#FBE7C2] text-[10px] font-bold tracking-[0.06em] uppercase">
@@ -540,7 +658,11 @@ export default function App() {
                 className="flex flex-col items-end shrink-0 max-w-[168px] text-right focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ outlineColor: activeMeal.uiColor }}
               >
-                {heroMealSummary.hasEnough && heroMealSummary.average !== null ? (
+                {!demoMode && syncState !== 'ready' ? (
+                  <span className="text-[11px] font-bold leading-tight text-balance">
+                    {heroStatusText}
+                  </span>
+                ) : heroMealSummary.hasEnough && heroMealSummary.average !== null ? (
                   <>
                     {demoMode && (
                       <span className="px-1.5 py-0.5 mb-0.5 bg-[#360A0D] text-[#FBE7C2] text-[9px] font-bold tracking-[0.05em] uppercase">
@@ -643,6 +765,7 @@ export default function App() {
       {/* Printed weekly menu book on a wooden table with 3D CSS page turns */}
       <MenuBookSection
         activeRecords={activeRecords}
+        syncState={syncState}
         demoMode={demoMode}
         onToggleDemo={() => setDemoMode((prev) => !prev)}
         onRateMeal={(mealId) => jumpToRateFor(mealId)}
@@ -659,8 +782,10 @@ export default function App() {
 
       {/* Connected Sections A & B: Analog kitchen-scale Rating Dial + Stamped "RATED" paper slip */}
       <RatingDialSection
-        realVotes={realVotes}
-        storageError={storageError}
+        myVotes={myVotes}
+        syncState={syncState}
+        syncError={syncError}
+        isSaving={isSaving}
         demoMode={demoMode}
         onToggleDemo={() => setDemoMode((prev) => !prev)}
         preferredMealId={preferredRateMealId}
@@ -675,6 +800,8 @@ export default function App() {
         verdicts={floorVerdicts}
         activeFloorId={activeVerdictFloorId}
         onChangeFloor={setActiveVerdictFloorId}
+        syncState={syncState}
+        syncError={syncError}
         demoMode={demoMode}
         onToggleDemo={() => setDemoMode((prev) => !prev)}
         onRateFloor={(floorId) => jumpToRateFor(activeMealId, floorId)}

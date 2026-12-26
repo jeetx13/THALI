@@ -7,12 +7,14 @@ import {
   RATING_DISCLAIMER,
   type FloorInfo,
 } from '../data/menu';
-import type { FloorVerdict } from '../utils/ratings';
+import type { FloorVerdict, RatingsSyncState } from '../utils/ratings';
 
 interface FloorVerdictSectionProps {
   verdicts: FloorVerdict[];
   activeFloorId: string;
   onChangeFloor: (floorId: string) => void;
+  syncState: RatingsSyncState;
+  syncError?: string;
   demoMode: boolean;
   onToggleDemo: () => void;
   onRateFloor: (floorId: string) => void;
@@ -60,10 +62,14 @@ const FLOOR_CUTOUTS: Record<string, { left: string; right: string; leftAlt: stri
 
 function PosterFace({
   verdict,
+  syncState,
+  syncError,
   demoMode,
   isStaticPreview = false,
 }: {
   verdict: FloorVerdict;
+  syncState: RatingsSyncState;
+  syncError?: string;
   demoMode: boolean;
   isStaticPreview?: boolean;
 }) {
@@ -136,7 +142,25 @@ function PosterFace({
             boxShadow: '0 6px 0 rgba(36, 7, 6, 0.35)',
           }}
         >
-          {total.hasEnough && total.average !== null ? (
+          {!demoMode && syncState !== 'ready' ? (
+            <div className="py-1">
+              <p className="font-display text-2xl sm:text-[1.9rem] leading-tight">
+                {syncState === 'loading'
+                  ? 'Loading shared ratings…'
+                  : syncState === 'offline'
+                    ? 'You are offline.'
+                    : 'Shared ratings unavailable.'}
+              </p>
+              <p className="mt-1 text-xs font-medium opacity-85">
+                {syncState === 'loading'
+                  ? 'Connecting to this week’s live ratings.'
+                  : syncError ??
+                    (syncState === 'offline'
+                      ? 'Verdicts will resume as soon as you reconnect.'
+                      : 'Could not load live ratings right now.')}
+              </p>
+            </div>
+          ) : total.hasEnough && total.average !== null ? (
             <div>
               <div className="flex items-baseline justify-center gap-2.5 flex-wrap">
                 <span className="font-display text-4xl sm:text-5xl leading-none tabular-nums">
@@ -219,6 +243,8 @@ export function FloorVerdictSection({
   verdicts,
   activeFloorId,
   onChangeFloor,
+  syncState,
+  syncError,
   demoMode,
   onToggleDemo,
   onRateFloor,
@@ -337,7 +363,12 @@ export function FloorVerdictSection({
       className="relative min-h-[100dvh] h-[100dvh] w-full overflow-hidden touch-pan-y select-none"
     >
       {/* Active underlying poster (revealed as the old poster tears apart) */}
-      <PosterFace verdict={currentVerdict} demoMode={demoMode} />
+      <PosterFace
+        verdict={currentVerdict}
+        syncState={syncState}
+        syncError={syncError}
+        demoMode={demoMode}
+      />
 
       {/* Outgoing torn poster split cleanly down the jagged middle */}
       {tearing && (
@@ -350,14 +381,26 @@ export function FloorVerdictSection({
             className="absolute inset-0 will-change-transform"
             style={{ clipPath: LEFT_TEAR_CLIP }}
           >
-            <PosterFace verdict={tearing.outgoing} demoMode={demoMode} isStaticPreview />
+            <PosterFace
+              verdict={tearing.outgoing}
+              syncState={syncState}
+              syncError={syncError}
+              demoMode={demoMode}
+              isStaticPreview
+            />
           </div>
           <div
             ref={rightHalfRef}
             className="absolute inset-0 will-change-transform"
             style={{ clipPath: RIGHT_TEAR_CLIP }}
           >
-            <PosterFace verdict={tearing.outgoing} demoMode={demoMode} isStaticPreview />
+            <PosterFace
+              verdict={tearing.outgoing}
+              syncState={syncState}
+              syncError={syncError}
+              demoMode={demoMode}
+              isStaticPreview
+            />
           </div>
 
           {/* Crisp cream paper-rip flash along the center jagged seam */}
@@ -429,17 +472,21 @@ export function FloorVerdictSection({
         className="absolute bottom-4 sm:bottom-6 inset-x-4 sm:inset-x-9 z-40 flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-5"
         style={{ color: currentFloor.posterUiColor }}
       >
-        {/* Bottom-left: Floor name & note */}
+        {/* Bottom-left: Floor name & count/status */}
         <div className="min-w-0 sm:max-w-[28ch]">
           <div className="font-display text-2xl sm:text-[1.9rem] leading-none">
             {currentFloor.label}
           </div>
           <p className="mt-1 text-xs sm:text-[13.5px] leading-snug opacity-90">
-            {currentVerdict.total.hasEnough
-              ? currentVerdict.latestNote
-                ? `“${currentVerdict.latestNote}”`
-                : `${currentVerdict.total.count} votes`
-              : currentVerdict.total.statusText}
+            {!demoMode && syncState !== 'ready'
+              ? syncState === 'loading'
+                ? 'Loading ratings…'
+                : syncState === 'offline'
+                  ? 'Offline — paused'
+                  : 'Ratings unavailable'
+              : currentVerdict.total.hasEnough
+                ? `${currentVerdict.total.count} ratings this week`
+                : currentVerdict.total.statusText}
           </p>
         </div>
 

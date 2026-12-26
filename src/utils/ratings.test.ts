@@ -1,18 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FLOORS, MIN_RATINGS, SAMPLE_RATINGS, type RatingRecord } from '../data/menu';
 import {
+  FLOORS,
+  MIN_RATINGS,
+  RATING_DISCLAIMER,
+  SAMPLE_RATINGS,
+  type RatingRecord,
+} from '../data/menu';
+import {
+  buildRatingPayload,
+  classifyFirebaseError,
   computeFloorVerdict,
   computeMealSummary,
   getIstParts,
+  getIstWeekBounds,
   getRatingAngleDeg,
   getWeekMealSlots,
   hasMealStartedIst,
-  loadVotesFromStorage,
-  saveVotesToStorage,
+  isDateInIstWeek,
+  isOwnedRatingDocId,
+  makeRatingDocId,
+  parseFirestoreRatingDoc,
   upsertVoteRecord,
   validateRatingDraft,
-  type StorageLike,
 } from './ratings';
 
 // Fixed instant: 2026-12-26 08:30 UTC == 2026-12-26 14:00 IST (Saturday afternoon)
@@ -22,12 +32,36 @@ test('MIN_RATINGS constant is strictly 5', () => {
   assert.equal(MIN_RATINGS, 5);
 });
 
+test('RATING_DISCLAIMER matches exact required copy', () => {
+  assert.equal(RATING_DISCLAIMER, 'Self-reported ratings. Floor not verified.');
+});
+
 test('getIstParts computes Asia/Kolkata date and time accurately', () => {
   const ist = getIstParts(SAT_1400_IST);
   assert.equal(ist.dateIso, '2026-12-26');
   assert.equal(ist.hour, 14);
   assert.equal(ist.minute, 0);
   assert.equal(ist.weekday, 'sat');
+});
+
+test('getIstWeekBounds returns Monday..Sunday bounds in Asia/Kolkata across UTC rollover', () => {
+  // Saturday 2026-12-26 14:00 IST -> Mon 2026-12-21 .. Sun 2026-12-27
+  assert.deepEqual(getIstWeekBounds(SAT_1400_IST), {
+    startDateIso: '2026-12-21',
+    endDateIso: '2026-12-27',
+  });
+
+  // Sunday 2026-12-27 19:00 UTC == Monday 2026-12-28 00:30 IST -> next IST week!
+  const monEarlyIst = new Date('2026-12-27T19:00:00Z');
+  assert.deepEqual(getIstWeekBounds(monEarlyIst), {
+    startDateIso: '2026-12-28',
+    endDateIso: '2027-01-03',
+  });
+
+  assert.equal(isDateInIstWeek('2026-12-21', SAT_1400_IST), true);
+  assert.equal(isDateInIstWeek('2026-12-27', SAT_1400_IST), true);
+  assert.equal(isDateInIstWeek('2026-12-20', SAT_1400_IST), false);
+  assert.equal(isDateInIstWeek('2026-12-28', SAT_1400_IST), false);
 });
 
 test('hasMealStartedIst blocks future dates and today unstarted meals', () => {
@@ -43,15 +77,27 @@ test('hasMealStartedIst blocks future dates and today unstarted meals', () => {
   assert.equal(hasMealStartedIst('2026-12-26', 'dinner', new Date('2026-12-26T14:00:00Z')), true);
 });
 
-test('validateRatingDraft rejects future meals and accepts started meals from this week', () => {
+test('validateRatingDraft rejects future meals, out-of-week dates, and bad scores', () => {
   const futureDinner = validateRatingDraft(
-    { dateIso: '2026-12-26', mealId: 'dinner', floorId: 'floor-1', score: 4, note: '' },
+    { dateIso: '2026-12-26', mealId: 'dinner', floorId: 'floor-1', score: 4 },
     SAT_1400_IST,
   );
   assert.equal(futureDinner.ok, false);
 
+  const lastWeekLunch = validateRatingDraft(
+    { dateIso: '2026-12-20', mealId: 'lunch', floorId: 'floor-1', score: 4 },
+    SAT_1400_IST,
+  );
+  assert.equal(lastWeekLunch.ok, false);
+
+  const badScore = validateRatingDraft(
+    { dateIso: '2026-12-26', mealId: 'lunch', floorId: 'floor-1', score: 4.5 },
+    SAT_1400_IST,
+  );
+  assert.equal(badScore.ok, false);
+
   const startedLunch = validateRatingDraft(
-    { dateIso: '2026-12-26', mealId: 'lunch', floorId: 'floor-1', score: 5, note: 'Hot bhature.' },
+    { dateIso: '2026-12-26', mealId: 'lunch', floorId: 'floor-1', score: 5 },
     SAT_1400_IST,
   );
   assert.equal(startedLunch.ok, true);
@@ -61,25 +107,85 @@ test('validateRatingDraft rejects future meals and accepts started meals from th
   assert.equal(slots.filter((s) => s.dateIso === '2026-12-27' && s.started).length, 0);
 });
 
+test('makeRatingDocId and buildRatingPayload match exact Firestore path and 4 client fields', () => {
+  const docId = makeRatingDocId('anonUid42', '2026-12-26', 'lunch');
+  assert.equal(docId, 'anonUid42_2026-12-26_lunch');
+  assert.equal(isOwnedRatingDocId(docId, 'anonUid42', '2026-12-26', 'lunch'), true);
+  assert.equal(isOwnedRatingDocId(docId, 'otherUid', '2026-12-26', 'lunch'), false);
+
+  const payload = buildRatingPayload({
+    floorId: 'floor-2',
+    mealId: 'lunch',
+    dateIso: '2026-12-26',
+    score: 5,
+  });
+  assert.deepEqual(Object.keys(payload).sort(), ['dateIso', 'floorId', 'mealId', 'score']);
+  assert.equal('note' in payload, false);
+});
+
+test('parseFirestoreRatingDoc validates rating shape strictly and drops invalid docs', () => {
+  const valid = parseFirestoreRatingDoc(
+    'uid1_2026-12-26_lunch',
+    { floorId: 'floor-4', mealId: 'lunch', dateIso: '2026-12-26', score: 4 },
+    '2026-12-26T08:30:00Z',
+  );
+  assert.deepEqual(valid, {
+    id: 'uid1_2026-12-26_lunch',
+    floorId: 'floor-4',
+    mealId: 'lunch',
+    dateIso: '2026-12-26',
+    score: 4,
+    updatedAt: '2026-12-26T08:30:00Z',
+  });
+
+  // Bad floorId
+  assert.equal(
+    parseFirestoreRatingDoc('id1', { floorId: 'floor-9', mealId: 'lunch', dateIso: '2026-12-26', score: 4 }, null),
+    null,
+  );
+  // Float / out-of-range score
+  assert.equal(
+    parseFirestoreRatingDoc('id2', { floorId: 'floor-0', mealId: 'lunch', dateIso: '2026-12-26', score: 3.5 }, null),
+    null,
+  );
+  assert.equal(
+    parseFirestoreRatingDoc('id3', { floorId: 'floor-0', mealId: 'lunch', dateIso: '2026-12-26', score: 6 }, null),
+    null,
+  );
+  // Bad meal / dateIso
+  assert.equal(
+    parseFirestoreRatingDoc('id4', { floorId: 'floor-0', mealId: 'brunch', dateIso: '2026-12-26', score: 3 }, null),
+    null,
+  );
+  assert.equal(
+    parseFirestoreRatingDoc('id5', { floorId: 'floor-0', mealId: 'lunch', dateIso: '26-12-2026', score: 3 }, null),
+    null,
+  );
+});
+
 test('upsertVoteRecord strictly replaces existing vote for same date + meal even if floor changes', () => {
   const first = upsertVoteRecord(
     {},
-    { dateIso: '2026-12-26', mealId: 'lunch', floorId: 'floor-0', score: 3, note: 'First try' },
+    { dateIso: '2026-12-26', mealId: 'lunch', floorId: 'floor-0', score: 3 },
     '2026-12-26T08:30:00Z',
+    'u1_2026-12-26_lunch',
   );
   assert.equal(Object.keys(first.next).length, 1);
   assert.equal(first.replaced, false);
+  assert.equal(first.record.id, 'u1_2026-12-26_lunch');
 
   const second = upsertVoteRecord(
     first.next,
-    { dateIso: '2026-12-26', mealId: 'lunch', floorId: 'floor-3', score: 5, note: 'Changed floor' },
+    { dateIso: '2026-12-26', mealId: 'lunch', floorId: 'floor-3', score: 5 },
     '2026-12-26T08:35:00Z',
+    'u1_2026-12-26_lunch',
   );
   assert.equal(Object.keys(second.next).length, 1);
   assert.equal(second.replaced, true);
   assert.equal(second.previousFloorId, 'floor-0');
   assert.equal(second.record.floorId, 'floor-3');
   assert.equal(second.record.score, 5);
+  assert.equal('note' in second.record, false);
 });
 
 test('threshold hides average below MIN_RATINGS and reveals it at MIN_RATINGS', () => {
@@ -89,7 +195,6 @@ test('threshold hides average below MIN_RATINGS and reveals it at MIN_RATINGS', 
     mealId: 'breakfast',
     floorId: 'floor-0',
     score: 5,
-    note: '',
     updatedAt: `2026-12-2${i}T08:00:00Z`,
   }));
   const below = computeMealSummary(fourVotes, 'breakfast');
@@ -105,7 +210,6 @@ test('threshold hides average below MIN_RATINGS and reveals it at MIN_RATINGS', 
       mealId: 'breakfast',
       floorId: 'floor-0',
       score: 4,
-      note: '',
       updatedAt: '2026-12-25T08:00:00Z',
     },
   ];
@@ -140,7 +244,6 @@ test('floor verdict enforces >= 2 qualifying meals and never ranks ties as best 
       mealId: 'breakfast' as const,
       floorId: 'floor-0',
       score: i % 2 === 0 ? 5 : 4,
-      note: '',
       updatedAt: '2026-12-25T08:00:00Z',
     })),
     ...Array.from({ length: 5 }, (_, i) => ({
@@ -149,7 +252,6 @@ test('floor verdict enforces >= 2 qualifying meals and never ranks ties as best 
       mealId: 'lunch' as const,
       floorId: 'floor-0',
       score: i % 2 === 0 ? 5 : 4,
-      note: '',
       updatedAt: '2026-12-25T13:00:00Z',
     })),
     ...Array.from({ length: 5 }, (_, i) => ({
@@ -158,7 +260,6 @@ test('floor verdict enforces >= 2 qualifying meals and never ranks ties as best 
       mealId: 'dinner' as const,
       floorId: 'floor-0',
       score: 3,
-      note: '',
       updatedAt: '2026-12-25T20:00:00Z',
     })),
   ];
@@ -167,22 +268,28 @@ test('floor verdict enforces >= 2 qualifying meals and never ranks ties as best 
   assert.equal(ptVerdict.worstMeal?.mealId, 'dinner');
 });
 
-test('storage helpers surface clear failure when localStorage throws', () => {
-  const broken: StorageLike = {
-    getItem: () => {
-      throw new Error('denied');
-    },
-    setItem: () => {
-      throw new Error('quota');
-    },
-  };
-  const loaded = loadVotesFromStorage(broken);
-  assert.equal(loaded.storageAvailable, false);
-  assert.match(loaded.error ?? '', /cannot be saved/i);
+test('SAMPLE_RATINGS contains no free-text note fields', () => {
+  assert.ok(SAMPLE_RATINGS.length > 0);
+  for (const r of SAMPLE_RATINGS) {
+    assert.equal('note' in r, false);
+  }
+});
 
-  const saved = saveVotesToStorage(broken, {});
-  assert.equal(saved.ok, false);
-  assert.match(saved.error ?? '', /cannot be saved/i);
+test('classifyFirebaseError distinguishes offline, disabled anonymous auth, permission denied, and quota', () => {
+  assert.equal(classifyFirebaseError({ code: 'unavailable', message: 'Network down' }).kind, 'offline');
+  assert.equal(classifyFirebaseError(new Error('the client is offline')).kind, 'offline');
+
+  const anonErr = classifyFirebaseError({ code: 'auth/operation-not-allowed' });
+  assert.equal(anonErr.kind, 'error');
+  assert.match(anonErr.message, /anonymous sign-in/i);
+
+  const permErr = classifyFirebaseError(new Error('Missing or insufficient permissions'));
+  assert.equal(permErr.kind, 'error');
+  assert.match(permErr.message, /access was denied/i);
+
+  const quotaErr = classifyFirebaseError(new Error('Quota exceeded'));
+  assert.equal(quotaErr.kind, 'error');
+  assert.match(quotaErr.message, /quota/i);
 });
 
 test('analog dial angle maps 0..5 across symmetric scale arc', () => {

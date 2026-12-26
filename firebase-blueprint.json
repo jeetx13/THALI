@@ -1,0 +1,44 @@
+{
+  "entities": {
+    "Rating": {
+      "title": "Rating",
+      "description": "A single anonymous visitor rating for one hostel mess meal on one Asia/Kolkata calendar date. Document ID format: {uid}_{dateIso}_{mealId}.",
+      "type": "object",
+      "properties": {
+        "floorId": {
+          "type": "string",
+          "enum": ["floor-0", "floor-1", "floor-2", "floor-3", "floor-4"],
+          "description": "Hostel floor identifier (floor-0 Ground through floor-4 Terrace)."
+        },
+        "mealId": {
+          "type": "string",
+          "enum": ["breakfast", "lunch", "dinner"],
+          "description": "Meal slot identifier."
+        },
+        "dateIso": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Calendar date in Asia/Kolkata (YYYY-MM-DD)."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Integer rating from 1 to 5 inclusive."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via serverTimestamp()."
+        }
+      },
+      "required": ["floorId", "mealId", "dateIso", "score", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/ratings/{ratingId}": {
+      "schema": { "$ref": "#/entities/Rating" },
+      "description": "Shared meal ratings keyed strictly by {uid}_{dateIso}_{mealId} so each anonymous visitor has at most one rating per date and meal, even if they switch floors."
+    }
+  }
+}

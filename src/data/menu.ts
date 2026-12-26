@@ -76,8 +76,9 @@ export interface DayMenu {
 }
 
 /**
- * Single real or sample rating entry.
- * For real browser ratings, unique key MUST be `${dateIso}::${mealId}` (one vote per meal date & meal, regardless of floor).
+ * Single shared Firestore rating entry (or demo sample entry).
+ * In Firestore, document path is `ratings/{uid}_{dateIso}_{mealId}` and fields are
+ * strictly: floorId, mealId, dateIso, score, updatedAt.
  */
 export interface RatingRecord {
   id: string;
@@ -85,18 +86,16 @@ export interface RatingRecord {
   mealId: MealId;
   floorId: string;
   score: number; // 1..5
-  note: string;
-  updatedAt: string; // ISO timestamp
+  updatedAt: string; // ISO timestamp (empty string if pending serverTimestamp)
 }
 
-/** Map of `${dateIso}::${mealId}` -> RatingRecord for real browser ratings */
+/** Map of `${dateIso}::${mealId}` -> RatingRecord for the signed-in anonymous visitor */
 export type RatingRecordMap = Record<string, RatingRecord>;
 
 /** Single source-of-truth threshold constant */
 export const MIN_RATINGS = 5;
 
-export const RATING_DISCLAIMER =
-  'Self-reported, saved in this browser only. Not verified floor results.';
+export const RATING_DISCLAIMER = 'Self-reported ratings. Floor not verified.';
 
 export const RATING_WALL_COLOR = '#12704A';
 export const CREAM = '#FBE7C2';
@@ -558,7 +557,7 @@ export const MEALS: Record<MealId, MealConfig> = {
 
 /**
  * Fixed sample dataset shown ONLY when the user turns "Demo data" ON.
- * Never saved to localStorage and never mixed with real browser ratings.
+ * Never written to Firestore and never mixed with real shared ratings.
  * Intentionally covers:
  *  - Ground Floor: clear best (Breakfast) & worst (Dinner)
  *  - 1st Floor: clear best (Lunch) & worst (Breakfast)
@@ -567,90 +566,89 @@ export const MEALS: Record<MealId, MealConfig> = {
  *  - Terrace: clear best (Dinner) & worst (Breakfast)
  */
 function buildSampleRatings(): RatingRecord[] {
-  const rows: Array<[string, MealId, number, string, string]> = [
+  const rows: Array<[string, MealId, number, string]> = [
     // Ground Floor (16 votes)
-    ['floor-0', 'breakfast', 5, 'Crisp dosa first thing.', '2026-12-21'],
-    ['floor-0', 'breakfast', 4, 'Fresh chutney refill.', '2026-12-22'],
-    ['floor-0', 'breakfast', 5, 'Upma with cashews.', '2026-12-23'],
-    ['floor-0', 'breakfast', 5, 'Hot sambar.', '2026-12-24'],
-    ['floor-0', 'breakfast', 4, 'Fast counter.', '2026-12-25'],
-    ['floor-0', 'lunch', 4, 'Solid chole bhature.', '2026-12-21'],
-    ['floor-0', 'lunch', 4, 'Cold chaas.', '2026-12-22'],
-    ['floor-0', 'lunch', 5, 'Gulab jamun bonus.', '2026-12-23'],
-    ['floor-0', 'lunch', 4, 'Hot rotis.', '2026-12-24'],
-    ['floor-0', 'lunch', 4, 'Good dal tadka.', '2026-12-25'],
-    ['floor-0', 'lunch', 4, 'Full thali.', '2026-12-26'],
-    ['floor-0', 'dinner', 3, 'Slightly cold paratha.', '2026-12-21'],
-    ['floor-0', 'dinner', 3, 'Sabzi was salty.', '2026-12-22'],
-    ['floor-0', 'dinner', 2, 'Long queue.', '2026-12-23'],
-    ['floor-0', 'dinner', 4, 'Better curd tonight.', '2026-12-24'],
-    ['floor-0', 'dinner', 3, 'Average overall.', '2026-12-25'],
+    ['floor-0', 'breakfast', 5, '2026-12-21'],
+    ['floor-0', 'breakfast', 4, '2026-12-22'],
+    ['floor-0', 'breakfast', 5, '2026-12-23'],
+    ['floor-0', 'breakfast', 5, '2026-12-24'],
+    ['floor-0', 'breakfast', 4, '2026-12-25'],
+    ['floor-0', 'lunch', 4, '2026-12-21'],
+    ['floor-0', 'lunch', 4, '2026-12-22'],
+    ['floor-0', 'lunch', 5, '2026-12-23'],
+    ['floor-0', 'lunch', 4, '2026-12-24'],
+    ['floor-0', 'lunch', 4, '2026-12-25'],
+    ['floor-0', 'lunch', 4, '2026-12-26'],
+    ['floor-0', 'dinner', 3, '2026-12-21'],
+    ['floor-0', 'dinner', 3, '2026-12-22'],
+    ['floor-0', 'dinner', 2, '2026-12-23'],
+    ['floor-0', 'dinner', 4, '2026-12-24'],
+    ['floor-0', 'dinner', 3, '2026-12-25'],
 
     // 1st Floor (15 votes)
-    ['floor-1', 'breakfast', 3, 'Poha was dry.', '2026-12-21'],
-    ['floor-1', 'breakfast', 4, 'Decent idli.', '2026-12-22'],
-    ['floor-1', 'breakfast', 3, 'Chutney finished early.', '2026-12-23'],
-    ['floor-1', 'breakfast', 4, 'Good omelette.', '2026-12-24'],
-    ['floor-1', 'breakfast', 4, 'Warm dosa.', '2026-12-25'],
-    ['floor-1', 'lunch', 5, 'Best paneer this week.', '2026-12-21'],
-    ['floor-1', 'lunch', 5, 'Crispy bhature.', '2026-12-22'],
-    ['floor-1', 'lunch', 5, 'Great chaas.', '2026-12-23'],
-    ['floor-1', 'lunch', 4, 'Tasty dal.', '2026-12-24'],
-    ['floor-1', 'lunch', 5, 'Fresh salad.', '2026-12-25'],
-    ['floor-1', 'dinner', 4, 'Soft parathas.', '2026-12-21'],
-    ['floor-1', 'dinner', 4, 'Good pickle.', '2026-12-22'],
-    ['floor-1', 'dinner', 4, 'Warm dal fry.', '2026-12-23'],
-    ['floor-1', 'dinner', 4, 'Consistent.', '2026-12-24'],
-    ['floor-1', 'dinner', 4, 'Quick refill.', '2026-12-25'],
+    ['floor-1', 'breakfast', 3, '2026-12-21'],
+    ['floor-1', 'breakfast', 4, '2026-12-22'],
+    ['floor-1', 'breakfast', 3, '2026-12-23'],
+    ['floor-1', 'breakfast', 4, '2026-12-24'],
+    ['floor-1', 'breakfast', 4, '2026-12-25'],
+    ['floor-1', 'lunch', 5, '2026-12-21'],
+    ['floor-1', 'lunch', 5, '2026-12-22'],
+    ['floor-1', 'lunch', 5, '2026-12-23'],
+    ['floor-1', 'lunch', 4, '2026-12-24'],
+    ['floor-1', 'lunch', 5, '2026-12-25'],
+    ['floor-1', 'dinner', 4, '2026-12-21'],
+    ['floor-1', 'dinner', 4, '2026-12-22'],
+    ['floor-1', 'dinner', 4, '2026-12-23'],
+    ['floor-1', 'dinner', 4, '2026-12-24'],
+    ['floor-1', 'dinner', 4, '2026-12-25'],
 
     // 2nd Floor (15 votes — all 3 meals tied at 4.0!)
-    ['floor-2', 'breakfast', 4, 'Balanced morning.', '2026-12-21'],
-    ['floor-2', 'breakfast', 4, 'Clean plates.', '2026-12-22'],
-    ['floor-2', 'breakfast', 4, 'Solid sambar.', '2026-12-23'],
-    ['floor-2', 'breakfast', 4, 'Good poha.', '2026-12-24'],
-    ['floor-2', 'breakfast', 4, 'Hot upma.', '2026-12-25'],
-    ['floor-2', 'lunch', 4, 'Fair portions.', '2026-12-21'],
-    ['floor-2', 'lunch', 4, 'Nice roti.', '2026-12-22'],
-    ['floor-2', 'lunch', 4, 'Cold buttermilk.', '2026-12-23'],
-    ['floor-2', 'lunch', 4, 'Fresh rice.', '2026-12-24'],
-    ['floor-2', 'lunch', 4, 'Decent sabzi.', '2026-12-25'],
-    ['floor-2', 'dinner', 4, 'Comfort meal.', '2026-12-21'],
-    ['floor-2', 'dinner', 4, 'Hot dal.', '2026-12-22'],
-    ['floor-2', 'dinner', 4, 'Good curd.', '2026-12-23'],
-    ['floor-2', 'dinner', 4, 'Fast line.', '2026-12-24'],
-    ['floor-2', 'dinner', 4, 'Steady quality.', '2026-12-25'],
+    ['floor-2', 'breakfast', 4, '2026-12-21'],
+    ['floor-2', 'breakfast', 4, '2026-12-22'],
+    ['floor-2', 'breakfast', 4, '2026-12-23'],
+    ['floor-2', 'breakfast', 4, '2026-12-24'],
+    ['floor-2', 'breakfast', 4, '2026-12-25'],
+    ['floor-2', 'lunch', 4, '2026-12-21'],
+    ['floor-2', 'lunch', 4, '2026-12-22'],
+    ['floor-2', 'lunch', 4, '2026-12-23'],
+    ['floor-2', 'lunch', 4, '2026-12-24'],
+    ['floor-2', 'lunch', 4, '2026-12-25'],
+    ['floor-2', 'dinner', 4, '2026-12-21'],
+    ['floor-2', 'dinner', 4, '2026-12-22'],
+    ['floor-2', 'dinner', 4, '2026-12-23'],
+    ['floor-2', 'dinner', 4, '2026-12-24'],
+    ['floor-2', 'dinner', 4, '2026-12-25'],
 
     // 3rd Floor (only 3 votes -> below MIN_RATINGS = 5!)
-    ['floor-3', 'breakfast', 5, 'Crisp dosa.', '2026-12-23'],
-    ['floor-3', 'lunch', 3, 'Salty curry.', '2026-12-24'],
-    ['floor-3', 'dinner', 4, 'Good paratha.', '2026-12-25'],
+    ['floor-3', 'breakfast', 5, '2026-12-23'],
+    ['floor-3', 'lunch', 3, '2026-12-24'],
+    ['floor-3', 'dinner', 4, '2026-12-25'],
 
     // Terrace (16 votes — Dinner best, Breakfast worst)
-    ['floor-4', 'breakfast', 3, 'Idli was dense.', '2026-12-21'],
-    ['floor-4', 'breakfast', 3, 'Cold toast.', '2026-12-22'],
-    ['floor-4', 'breakfast', 4, 'Better poha.', '2026-12-23'],
-    ['floor-4', 'breakfast', 3, 'Late refill.', '2026-12-24'],
-    ['floor-4', 'breakfast', 3, 'Average morning.', '2026-12-25'],
-    ['floor-4', 'lunch', 4, 'Hot bhature.', '2026-12-21'],
-    ['floor-4', 'lunch', 5, 'Paneer was rich.', '2026-12-22'],
-    ['floor-4', 'lunch', 4, 'Good chaas.', '2026-12-23'],
-    ['floor-4', 'lunch', 5, 'Nice dal tadka.', '2026-12-24'],
-    ['floor-4', 'lunch', 4, 'Full plate.', '2026-12-25'],
-    ['floor-4', 'dinner', 5, 'Hot stuffed paratha.', '2026-12-21'],
-    ['floor-4', 'dinner', 5, 'Best curd and pickle.', '2026-12-22'],
-    ['floor-4', 'dinner', 4, 'Quick service.', '2026-12-23'],
-    ['floor-4', 'dinner', 5, 'Fresh roti batch.', '2026-12-24'],
-    ['floor-4', 'dinner', 5, 'Gulab jamun left!', '2026-12-25'],
-    ['floor-4', 'dinner', 4, 'Comforting.', '2026-12-26'],
+    ['floor-4', 'breakfast', 3, '2026-12-21'],
+    ['floor-4', 'breakfast', 3, '2026-12-22'],
+    ['floor-4', 'breakfast', 4, '2026-12-23'],
+    ['floor-4', 'breakfast', 3, '2026-12-24'],
+    ['floor-4', 'breakfast', 3, '2026-12-25'],
+    ['floor-4', 'lunch', 4, '2026-12-21'],
+    ['floor-4', 'lunch', 5, '2026-12-22'],
+    ['floor-4', 'lunch', 4, '2026-12-23'],
+    ['floor-4', 'lunch', 5, '2026-12-24'],
+    ['floor-4', 'lunch', 4, '2026-12-25'],
+    ['floor-4', 'dinner', 5, '2026-12-21'],
+    ['floor-4', 'dinner', 5, '2026-12-22'],
+    ['floor-4', 'dinner', 4, '2026-12-23'],
+    ['floor-4', 'dinner', 5, '2026-12-24'],
+    ['floor-4', 'dinner', 5, '2026-12-25'],
+    ['floor-4', 'dinner', 4, '2026-12-26'],
   ];
 
-  return rows.map(([floorId, mealId, score, note, dateIso], idx) => ({
+  return rows.map(([floorId, mealId, score, dateIso], idx) => ({
     id: `sample-${idx + 1}`,
     dateIso,
     mealId,
     floorId,
     score,
-    note,
     updatedAt: `${dateIso}T12:00:00Z`,
   }));
 }

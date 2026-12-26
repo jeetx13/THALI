@@ -1,0 +1,81 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateIso(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidMealId(val) {
+      return val is string && val in ['breakfast', 'lunch', 'dinner'];
+    }
+
+    function isValidFloorId(val) {
+      return val is string && val in ['floor-0', 'floor-1', 'floor-2', 'floor-3', 'floor-4'];
+    }
+
+    function isValidRating(data) {
+      return data.keys().hasAll(['floorId', 'mealId', 'dateIso', 'score', 'updatedAt'])
+        && data.keys().hasOnly(['floorId', 'mealId', 'dateIso', 'score', 'updatedAt'])
+        && isValidFloorId(data.floorId)
+        && isValidMealId(data.mealId)
+        && isValidDateIso(data.dateIso)
+        && data.score is int
+        && data.score >= 1
+        && data.score <= 5
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function matchesOwnerDocId(ratingId, data) {
+      return ratingId == request.auth.uid + '_' + data.dateIso + '_' + data.mealId;
+    }
+
+    // Shared meal ratings: no PII, one doc per anonymous uid + Asia/Kolkata date + meal
+    match /ratings/{ratingId} {
+      allow get: if isSignedIn() && isValidId(ratingId);
+
+      // Bounded live-read queries only; prevents unbounded collection scrapes
+      allow list: if isSignedIn()
+        && request.query.limit != null
+        && request.query.limit <= 500;
+
+      allow create: if isSignedIn()
+        && isValidId(ratingId)
+        && isValidRating(incoming())
+        && matchesOwnerDocId(ratingId, incoming());
+
+      // Overwrite allowed even if floorId changes; dateIso & mealId stay immutable
+      allow update: if isSignedIn()
+        && isValidId(ratingId)
+        && isValidRating(incoming())
+        && matchesOwnerDocId(ratingId, incoming())
+        && incoming().dateIso == existing().dateIso
+        && incoming().mealId == existing().mealId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['floorId', 'score', 'updatedAt']);
+
+      allow delete: if false;
+    }
+  }
+}

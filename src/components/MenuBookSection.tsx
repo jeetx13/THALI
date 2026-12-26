@@ -15,6 +15,7 @@ import {
   computeMealSummary,
   formatShortIstDate,
   getWeekMealSlots,
+  type RatingsSyncState,
   type ThresholdSummary,
 } from '../utils/ratings';
 import {
@@ -33,6 +34,7 @@ import {
 
 interface MenuBookSectionProps {
   activeRecords: RatingRecord[];
+  syncState: RatingsSyncState;
   demoMode: boolean;
   onToggleDemo: () => void;
   onRateMeal: (mealId: MealId) => void;
@@ -159,11 +161,13 @@ function LeftSpreadPage({
 function RightSpreadPage({
   dayIndex,
   mealSummaries,
+  syncState,
   demoMode,
   onRateMeal,
 }: {
   dayIndex: number;
   mealSummaries: Record<MealId, ThresholdSummary>;
+  syncState: RatingsSyncState;
   demoMode: boolean;
   onRateMeal: (mealId: MealId) => void;
 }) {
@@ -251,7 +255,15 @@ function RightSpreadPage({
 
                 {/* Rating readout matching exact threshold & labels as Hero & Floor Verdict */}
                 <div className="mt-1.5 flex items-center justify-between gap-2 flex-wrap">
-                  {summary.hasEnough && summary.average !== null ? (
+                  {!demoMode && syncState !== 'ready' ? (
+                    <span className="text-[11.5px] font-bold text-[#7D1209]">
+                      {syncState === 'loading'
+                        ? 'Loading ratings…'
+                        : syncState === 'offline'
+                          ? 'Offline — ratings paused'
+                          : 'Ratings unavailable'}
+                    </span>
+                  ) : summary.hasEnough && summary.average !== null ? (
                     <span className="inline-flex items-center gap-1 text-[12px] font-bold text-[#360A0D] tabular-nums">
                       <Star className="w-3.5 h-3.5 fill-[#BF2413] text-[#BF2413]" aria-hidden="true" />
                       <span>
@@ -291,6 +303,7 @@ function MobileSinglePage({
   dateIso,
   isToday,
   mealSummaries,
+  syncState,
   demoMode,
   onRateMeal,
 }: {
@@ -298,6 +311,7 @@ function MobileSinglePage({
   dateIso: string;
   isToday: boolean;
   mealSummaries: Record<MealId, ThresholdSummary>;
+  syncState: RatingsSyncState;
   demoMode: boolean;
   onRateMeal: (mealId: MealId) => void;
 }) {
@@ -423,7 +437,15 @@ function MobileSinglePage({
                   {dishes.join(', ')}
                 </p>
                 <div className="mt-1">
-                  {summary.hasEnough && summary.average !== null ? (
+                  {!demoMode && syncState !== 'ready' ? (
+                    <span className="text-[10.5px] font-bold text-[#7D1209]">
+                      {syncState === 'loading'
+                        ? 'Loading ratings…'
+                        : syncState === 'offline'
+                          ? 'Offline'
+                          : 'Ratings unavailable'}
+                    </span>
+                  ) : summary.hasEnough && summary.average !== null ? (
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#360A0D] tabular-nums">
                       <Star className="w-3 h-3 fill-[#BF2413] text-[#BF2413]" aria-hidden="true" />
                       <span>
@@ -457,6 +479,7 @@ function MobileSinglePage({
  */
 export function MenuBookSection({
   activeRecords,
+  syncState,
   demoMode,
   onToggleDemo,
   onRateMeal,
@@ -782,6 +805,7 @@ export function MenuBookSection({
               <RightSpreadPage
                 dayIndex={desktopSheet ? desktopSheet.baseRightIndex : bookState.activeIndex}
                 mealSummaries={mealSummaries}
+                syncState={syncState}
                 demoMode={demoMode}
                 onRateMeal={onRateMeal}
               />
@@ -817,6 +841,7 @@ export function MenuBookSection({
                     <RightSpreadPage
                       dayIndex={bookState.activeIndex}
                       mealSummaries={mealSummaries}
+                      syncState={syncState}
                       demoMode={demoMode}
                       onRateMeal={onRateMeal}
                     />
@@ -851,6 +876,7 @@ export function MenuBookSection({
                     <RightSpreadPage
                       dayIndex={desktopSheet.sheetFrontIndex}
                       mealSummaries={mealSummaries}
+                      syncState={syncState}
                       demoMode={demoMode}
                       onRateMeal={onRateMeal}
                     />
@@ -875,6 +901,7 @@ export function MenuBookSection({
                     <RightSpreadPage
                       dayIndex={desktopSheet.sheetBackIndex}
                       mealSummaries={mealSummaries}
+                      syncState={syncState}
                       demoMode={demoMode}
                       onRateMeal={onRateMeal}
                     />
@@ -900,6 +927,7 @@ export function MenuBookSection({
                   dateIso={weekDates[turning.toIndex]}
                   isToday={turning.toIndex === todayIndex}
                   mealSummaries={mealSummaries}
+                  syncState={syncState}
                   demoMode={demoMode}
                   onRateMeal={onRateMeal}
                 />
@@ -924,6 +952,7 @@ export function MenuBookSection({
                   dateIso={weekDates[turning.fromIndex]}
                   isToday={turning.fromIndex === todayIndex}
                   mealSummaries={mealSummaries}
+                  syncState={syncState}
                   demoMode={demoMode}
                   onRateMeal={onRateMeal}
                 />
@@ -942,6 +971,7 @@ export function MenuBookSection({
                 dateIso={weekDates[bookState.activeIndex]}
                 isToday={bookState.activeIndex === todayIndex}
                 mealSummaries={mealSummaries}
+                syncState={syncState}
                 demoMode={demoMode}
                 onRateMeal={onRateMeal}
               />

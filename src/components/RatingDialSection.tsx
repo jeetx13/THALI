@@ -20,6 +20,7 @@ import {
   makeVoteKey,
   validateRatingDraft,
   type RatingDraft,
+  type RatingsSyncState,
 } from '../utils/ratings';
 import { BrandMark } from './BrandMark';
 
@@ -27,26 +28,26 @@ interface StampedConfirmation {
   record: RatingRecord;
   replaced: boolean;
   previousFloorLabel?: string;
-  savedOk: boolean;
-  saveError?: string;
+}
+
+export interface SubmitVoteResult {
+  ok: boolean;
+  error?: string;
+  record?: RatingRecord;
+  replaced?: boolean;
+  previousFloorId?: string;
 }
 
 interface RatingDialSectionProps {
-  realVotes: RatingRecordMap;
-  storageError?: string;
+  myVotes: RatingRecordMap;
+  syncState: RatingsSyncState;
+  syncError?: string;
+  isSaving: boolean;
   demoMode: boolean;
   onToggleDemo: () => void;
   preferredMealId: MealId;
   preferredFloorId: string;
-  onSubmitVote: (draft: RatingDraft) => {
-    ok: boolean;
-    error?: string;
-    record?: RatingRecord;
-    replaced?: boolean;
-    previousFloorId?: string;
-    savedOk?: boolean;
-    saveError?: string;
-  };
+  onSubmitVote: (draft: RatingDraft) => Promise<SubmitVoteResult>;
   onJumpToVerdict: (floorId: string) => void;
   reducedMotion: boolean;
 }
@@ -57,8 +58,10 @@ interface RatingDialSectionProps {
  *  B) On submit: thali is rubber-stamped "RATED" and a serrated paper slip displays floor, date, meal, and score.
  */
 export function RatingDialSection({
-  realVotes,
-  storageError,
+  myVotes,
+  syncState,
+  syncError,
+  isSaving,
   demoMode,
   onToggleDemo,
   preferredMealId,
@@ -97,7 +100,6 @@ export function RatingDialSection({
   const [selectedDateIso, setSelectedDateIso] = useState<string>(initialSlot.dateIso);
   const [selectedMealId, setSelectedMealId] = useState<MealId>(initialSlot.mealId);
   const [score, setScore] = useState<number>(4);
-  const [note, setNote] = useState<string>('');
   const [formError, setFormError] = useState<string>('');
   const [confirmation, setConfirmation] = useState<StampedConfirmation | null>(null);
 
@@ -139,8 +141,8 @@ export function RatingDialSection({
 
   const existingVote = useMemo(() => {
     if (!activeSlot) return null;
-    return realVotes[makeVoteKey(activeSlot.dateIso, activeSlot.mealId)] ?? null;
-  }, [realVotes, activeSlot]);
+    return myVotes[makeVoteKey(activeSlot.dateIso, activeSlot.mealId)] ?? null;
+  }, [myVotes, activeSlot]);
 
   const selectedMealConfig = MEALS[activeSlot?.mealId ?? selectedMealId];
   const selectedFloor = FLOORS.find((f) => f.id === selectedFloorId) ?? FLOORS[0];
@@ -212,26 +214,29 @@ export function RatingDialSection({
     setFormError('');
   };
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (isSaving) return;
+
     const draft: RatingDraft = {
       dateIso: activeSlot.dateIso,
       mealId: activeSlot.mealId,
       floorId: selectedFloorId,
       score,
-      note,
     };
     const check = validateRatingDraft(draft, now);
     if (!check.ok) {
       setFormError(check.error ?? 'Check your rating details.');
       return;
     }
-    const res = onSubmitVote(draft);
+
+    setFormError('');
+    const res = await onSubmitVote(draft);
     if (!res.ok || !res.record) {
-      setFormError(res.error ?? 'Could not save rating.');
+      setFormError(res.error ?? 'Could not save rating. Please try again.');
       return;
     }
-    setFormError('');
+
     const prevFloorLabel = res.previousFloorId
       ? FLOORS.find((f) => f.id === res.previousFloorId)?.label
       : undefined;
@@ -240,8 +245,6 @@ export function RatingDialSection({
       record: res.record,
       replaced: Boolean(res.replaced),
       previousFloorLabel: prevFloorLabel,
-      savedOk: Boolean(res.savedOk),
-      saveError: res.saveError,
     });
   };
 
@@ -428,12 +431,6 @@ export function RatingDialSection({
                 </div>
               </dl>
 
-              {confirmation.record.note && (
-                <p className="mt-3 text-sm italic text-[#4A0F12]/85">
-                  “{confirmation.record.note}”
-                </p>
-              )}
-
               {confirmation.replaced && (
                 <p className="mt-3 text-xs font-bold text-[#8A1B10]">
                   Replaced your earlier vote for this meal
@@ -444,15 +441,6 @@ export function RatingDialSection({
                 </p>
               )}
 
-              {!confirmation.savedOk && (
-                <p
-                  role="alert"
-                  className="mt-3 p-2.5 bg-[#BF2413] text-[#FBE7C2] text-xs font-bold"
-                >
-                  {confirmation.saveError ?? 'Ratings cannot be saved in this browser.'}
-                </p>
-              )}
-
               <p className="mt-4 pt-3 border-t border-[#4A0F12]/15 text-xs leading-relaxed text-[#4A0F12]/75">
                 {RATING_DISCLAIMER}
               </p>
@@ -460,10 +448,7 @@ export function RatingDialSection({
               <div className="mt-5 flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={() => {
-                    setConfirmation(null);
-                    setNote('');
-                  }}
+                  onClick={() => setConfirmation(null)}
                   className="inline-flex items-center gap-2 px-5 py-3 bg-[#BF2413] text-[#FBE7C2] font-bold text-sm shadow-[0_4px_0_#32090B] hover:bg-[#A31B0E] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0F12]"
                 >
                   <RotateCcw className="w-4 h-4" aria-hidden="true" />
@@ -502,12 +487,30 @@ export function RatingDialSection({
               </p>
             </div>
 
-            {storageError && (
+            {syncState === 'loading' && (
+              <p
+                role="status"
+                className="p-3 bg-[#0C4E33] border border-[#FBE7C2]/30 text-[#FBE7C2] text-xs font-semibold"
+              >
+                Loading live shared ratings for this week…
+              </p>
+            )}
+
+            {syncState === 'offline' && (
               <p
                 role="alert"
                 className="p-3 bg-[#BF2413] text-[#FBE7C2] text-xs font-bold shadow-[0_3px_0_#32090B]"
               >
-                {storageError}
+                {syncError ?? 'You are offline. Rating submission is paused until you reconnect.'}
+              </p>
+            )}
+
+            {syncState === 'error' && syncError && (
+              <p
+                role="alert"
+                className="p-3 bg-[#BF2413] text-[#FBE7C2] text-xs font-bold shadow-[0_3px_0_#32090B]"
+              >
+                {syncError}
               </p>
             )}
 
@@ -579,7 +582,7 @@ export function RatingDialSection({
               <div className="grid grid-cols-3 gap-2">
                 {daySlots.map((slot) => {
                   const active = slot.mealId === activeSlot.mealId;
-                  const alreadyVoted = Boolean(realVotes[makeVoteKey(slot.dateIso, slot.mealId)]);
+                  const alreadyVoted = Boolean(myVotes[makeVoteKey(slot.dateIso, slot.mealId)]);
                   return (
                     <button
                       key={`${slot.dateIso}-${slot.mealId}`}
@@ -774,7 +777,7 @@ export function RatingDialSection({
             </div>
           </div>
 
-          {/* Right column: Big score readout, 1-5 picker, note, submit */}
+          {/* Right column: Big score readout, 1-5 picker, submit */}
           <div className="space-y-4">
             <div>
               <div className="font-display text-[clamp(3.6rem,6vw,5rem)] leading-[0.85] tabular-nums text-[#FBE7C2]">
@@ -815,35 +818,27 @@ export function RatingDialSection({
               </div>
             </fieldset>
 
-            <div>
-              <label
-                htmlFor="dial-rating-note"
-                className="block text-xs font-bold uppercase tracking-[0.06em] text-[#FBE7C2]/85 mb-1.5"
-              >
-                Short note (optional)
-              </label>
-              <input
-                id="dial-rating-note"
-                type="text"
-                maxLength={140}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="Crisp dosa, cold chaas, salty sabzi..."
-                className="w-full px-3.5 py-3 text-[15px] bg-[#0B4A30] text-[#FBE7C2] placeholder:text-[#FBE7C2]/65 border border-[#FBE7C2]/40 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2] focus:border-[#FBE7C2]"
-              />
-            </div>
-
             {formError && (
-              <p role="alert" className="text-sm font-bold text-[#FFE0A3]">
+              <p
+                role="alert"
+                className="p-3 bg-[#BF2413] text-[#FBE7C2] text-xs font-bold shadow-[0_3px_0_#32090B]"
+              >
                 {formError}
               </p>
             )}
 
             <button
               type="submit"
-              className="thali-cta-btn w-full py-4 px-7 rounded-[8px] font-display text-2xl tracking-[0.02em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
+              disabled={isSaving || syncState === 'loading' || syncState === 'offline'}
+              className="thali-cta-btn w-full py-4 px-7 rounded-[8px] font-display text-2xl tracking-[0.02em] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
             >
-              {existingVote ? 'Replace rating' : 'Stamp rating'}
+              {isSaving
+                ? 'Saving…'
+                : syncState === 'offline'
+                  ? 'Offline — cannot save'
+                  : existingVote
+                    ? 'Replace rating'
+                    : 'Stamp rating'}
             </button>
 
             <p className="text-xs text-[#FBE7C2]/80">
