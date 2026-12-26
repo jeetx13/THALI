@@ -269,13 +269,13 @@ export const MEALS: Record<MealId, MealConfig> = {
     startMinuteIst: 30,
     tagline: 'Masala dosa, idli sambar, poha, upma and omelette.',
     dishes: ['Masala Dosa', 'Idli Sambar', 'Poha with Sev', 'Upma & Chutney', 'Masala Omelette'],
-    heroStampSrc: '/food/masala-dosa-plate.png',
+    heroStampSrc: '/food/opt/masala-dosa-plate.webp',
     heroStampAlt: 'Golden rolled masala dosa with sambar and coconut chutney on a steel plate',
     items: [
       {
         id: 'bf-idli',
         name: 'Idli Sambar & Chutney',
-        src: '/food/idli-sambar-chutney.png',
+        src: '/food/opt/idli-sambar-chutney.webp',
         alt: 'Three steamed idlis with sambar and coconut chutney on a steel plate',
         kind: 'plate',
         bottomPadRatio: 0.12,
@@ -291,7 +291,7 @@ export const MEALS: Record<MealId, MealConfig> = {
       {
         id: 'bf-poha',
         name: 'Poha with Sev',
-        src: '/food/poha-plate.png',
+        src: '/food/opt/poha-plate.webp',
         alt: 'Yellow poha topped with peanuts, sev, and coriander on a steel plate',
         kind: 'plate',
         bottomPadRatio: 0.113,
@@ -307,7 +307,7 @@ export const MEALS: Record<MealId, MealConfig> = {
       {
         id: 'bf-upma',
         name: 'Upma & Chutney',
-        src: '/food/upma-chutney-plate.png',
+        src: '/food/opt/upma-chutney-plate.webp',
         alt: 'Semolina upma with cashews and red chutney on a steel plate',
         kind: 'plate',
         bottomPadRatio: 0.113,
@@ -323,7 +323,7 @@ export const MEALS: Record<MealId, MealConfig> = {
       {
         id: 'bf-omelette',
         name: 'Masala Omelette & Toast',
-        src: '/food/omelette-bread-plate.png',
+        src: '/food/opt/omelette-bread-plate.webp',
         alt: 'Folded masala omelette with butter and jam toast on a steel plate',
         kind: 'plate',
         bottomPadRatio: 0.113,
@@ -339,7 +339,7 @@ export const MEALS: Record<MealId, MealConfig> = {
       {
         id: 'bf-dosa',
         name: 'Masala Dosa',
-        src: '/food/masala-dosa-plate.png',
+        src: '/food/opt/masala-dosa-plate.webp',
         alt: 'Golden rolled masala dosa with sambar and coconut chutney on a steel plate',
         kind: 'plate',
         bottomPadRatio: 0.113,
@@ -372,13 +372,13 @@ export const MEALS: Record<MealId, MealConfig> = {
     startMinuteIst: 30,
     tagline: 'Veg thali, chole bhature, dal tadka, sabzi and chaas.',
     dishes: ['Veg Thali', 'Chole Bhature', 'Dal Tadka', 'Mixed Veg Sabzi', 'Masala Chaas'],
-    heroStampSrc: '/food/indian-veg-thali.png',
+    heroStampSrc: '/food/opt/indian-veg-thali.webp',
     heroStampAlt: 'Divided steel thali with rice, dal, paneer curry, sabzi, rotis, salad, and gulab jamun',
     items: [
       {
         id: 'ln-chole',
         name: 'Chole Bhature',
-        src: '/food/chole-bhature-plate.png',
+        src: '/food/opt/chole-bhature-plate.webp',
         alt: 'Chole bhature with red onions, green chili, lemon, and pickle on a steel plate',
         kind: 'plate',
         bottomPadRatio: 0.12,
@@ -394,7 +394,7 @@ export const MEALS: Record<MealId, MealConfig> = {
       {
         id: 'ln-chaas',
         name: 'Masala Chaas',
-        src: '/food/masala-chaas-glass.png',
+        src: '/food/opt/masala-chaas-glass.webp',
         alt: 'Chilled spiced buttermilk garnished with roasted cumin and herbs in a steel glass',
         kind: 'glass',
         bottomPadRatio: 0.323,
@@ -410,7 +410,7 @@ export const MEALS: Record<MealId, MealConfig> = {
       {
         id: 'ln-thali',
         name: 'Indian Veg Thali',
-        src: '/food/indian-veg-thali.png',
+        src: '/food/opt/indian-veg-thali.webp',
         alt: 'Divided steel thali with rice, dal, paneer curry, sabzi, rotis, salad, and gulab jamun',
         kind: 'plate',
         bottomPadRatio: 0.12,
@@ -426,7 +426,7 @@ export const MEALS: Record<MealId, MealConfig> = {
       {
         id: 'ln-dal',
         name: 'Dal Tadka',
-        src: '/food/dal-tadka-bowl.png',
+        src: '/food/opt/dal-tadka-bowl.webp',
         alt: 'Yellow dal tadka garnished with chopped coriander in a steel katori',
         kind: 'bowl',
         bottomPadRatio: 0.282,
@@ -442,7 +442,7 @@ export const MEALS: Record<MealId, MealConfig> = {
       {
         id: 'ln-sabzi',
         name: 'Mixed Veg Sabzi',
-        src: '/food/mixed-veg-sabzi-bowl.png',
+        src: '/food/opt/mixed-veg-sabzi-bowl.webp',
         alt: 'Mixed vegetable sabzi with carrots, peas, potatoes, and cauliflower in a steel katori',
         kind: 'bowl',
         bottomPadRatio: 0.286,
@@ -475,13 +475,13 @@ export const MEALS: Record<MealId, MealConfig> = {
     startMinuteIst: 0,
     tagline: 'Stuffed parathas, veg thali, dal tadka, sabzi and chaas.',
     dishes: ['Stuffed Paratha', 'Veg Thali', 'Dal Tadka', 'Mixed Veg Sabzi', 'Masala Chaas'],
-    heroStampSrc: '/food/stuffed-paratha-plate.png',
+    heroStampSrc: '/food/opt/stuffed-paratha-plate.webp',
     heroStampAlt: 'Two stuffed parathas with curd and mixed pickle on a steel plate',
     items: [
       {
         id: 'dn-thali',
         name: 'Indian Veg Thali',
-        src: '/food/indian-veg-thali.png',
+        src: '/food/opt/indian-veg-thali.webp',
         alt: 'Divided steel thali with rice, dal, paneer curry, sabzi, rotis, salad, and gulab jamun',
         kind: 'plate',
         bottomPadRatio: 0.12,
@@ -497,7 +497,7 @@ export const MEALS: Record<MealId, MealConfig> = {
       {
         id: 'dn-chaas',
         name: 'Masala Chaas',
-        src: '/food/masala-chaas-glass.png',
+        src: '/food/opt/masala-chaas-glass.webp',
         alt: 'Chilled spiced buttermilk garnished with roasted cumin and herbs in a steel glass',
         kind: 'glass',
         bottomPadRatio: 0.323,
@@ -513,7 +513,7 @@ export const MEALS: Record<MealId, MealConfig> = {
       {
         id: 'dn-paratha',
         name: 'Stuffed Paratha',
-        src: '/food/stuffed-paratha-plate.png',
+        src: '/food/opt/stuffed-paratha-plate.webp',
         alt: 'Two stuffed parathas with curd and mixed pickle on a steel plate',
         kind: 'plate',
         bottomPadRatio: 0.112,
@@ -529,7 +529,7 @@ export const MEALS: Record<MealId, MealConfig> = {
       {
         id: 'dn-sabzi',
         name: 'Mixed Veg Sabzi',
-        src: '/food/mixed-veg-sabzi-bowl.png',
+        src: '/food/opt/mixed-veg-sabzi-bowl.webp',
         alt: 'Mixed vegetable sabzi with carrots, peas, potatoes, and cauliflower in a steel katori',
         kind: 'bowl',
         bottomPadRatio: 0.286,
@@ -545,7 +545,7 @@ export const MEALS: Record<MealId, MealConfig> = {
       {
         id: 'dn-dal',
         name: 'Dal Tadka',
-        src: '/food/dal-tadka-bowl.png',
+        src: '/food/opt/dal-tadka-bowl.webp',
         alt: 'Yellow dal tadka garnished with chopped coriander in a steel katori',
         kind: 'bowl',
         bottomPadRatio: 0.282,
@@ -684,52 +684,52 @@ export interface DayBookTheme {
 
 const FOOD_REFS = {
   poha: {
-    src: '/food/poha-plate.png',
+    src: '/food/opt/poha-plate.webp',
     alt: 'Poha with peanuts and sev on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
   },
   idli: {
-    src: '/food/idli-sambar-chutney.png',
+    src: '/food/opt/idli-sambar-chutney.webp',
     alt: 'Steamed idlis with sambar and coconut chutney on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
   },
   upma: {
-    src: '/food/upma-chutney-plate.png',
+    src: '/food/opt/upma-chutney-plate.webp',
     alt: 'Upma with cashews and red chutney on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
   },
   omelette: {
-    src: '/food/omelette-bread-plate.png',
+    src: '/food/opt/omelette-bread-plate.webp',
     alt: 'Masala omelette with butter and jam toast on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
   },
   dosa: {
-    src: '/food/masala-dosa-plate.png',
+    src: '/food/opt/masala-dosa-plate.webp',
     alt: 'Golden masala dosa with sambar and chutney on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
   },
   chole: {
-    src: '/food/chole-bhature-plate.png',
+    src: '/food/opt/chole-bhature-plate.webp',
     alt: 'Chole bhature with onion and pickle on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
   },
   paratha: {
-    src: '/food/stuffed-paratha-plate.png',
+    src: '/food/opt/stuffed-paratha-plate.webp',
     alt: 'Stuffed parathas with curd and pickle on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
   },
   thali: {
-    src: '/food/indian-veg-thali.png',
+    src: '/food/opt/indian-veg-thali.webp',
     alt: 'Full Indian vegetarian thali on a divided steel plate',
     clipPath: PLATE_CORNER_CLIP,
   },
   dal: {
-    src: '/food/dal-tadka-bowl.png',
+    src: '/food/opt/dal-tadka-bowl.webp',
     alt: 'Yellow dal tadka in a steel katori',
     clipPath: 'inset(26% 24% 26% 24%)',
   },
   sabzi: {
-    src: '/food/mixed-veg-sabzi-bowl.png',
+    src: '/food/opt/mixed-veg-sabzi-bowl.webp',
     alt: 'Mixed vegetable sabzi in a steel katori',
     clipPath: 'inset(26% 24% 26% 24%)',
   },

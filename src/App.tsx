@@ -453,7 +453,7 @@ export default function App() {
 
             {/* Bottom right: Strict threshold-gated rating + disclaimer + cream CTA button */}
             <div className="flex flex-col items-end gap-1.5 min-w-0">
-              <div className="flex items-center justify-end gap-4">
+              <div className="flex flex-col lg:flex-row items-end lg:items-center justify-end gap-1.5 lg:gap-4">
                 <button
                   type="button"
                   onClick={() => jumpToVerdictFor()}
@@ -479,7 +479,7 @@ export default function App() {
                       </span>
                     </span>
                   ) : (
-                    <span className="block text-[13px] font-bold leading-tight max-w-[18ch]">
+                    <span className="block text-[13px] font-bold leading-tight whitespace-nowrap">
                       {heroMealSummary.statusText}
                     </span>
                   )}
@@ -505,7 +505,7 @@ export default function App() {
 
           {/* Phone layout (360x640 optimized): thumb-friendly stacked bottom controls */}
           <div className="flex md:hidden flex-col gap-2.5 w-full">
-            <div className="flex items-end justify-between gap-3">
+            <div className="flex items-end justify-between gap-2.5">
               <div className="min-w-0 flex-1 pr-1">
                 <div className="font-display text-[2.15rem] leading-[0.88] tabular-nums">
                   {activeMeal.servingTimeBig}
@@ -521,7 +521,8 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => jumpToVerdictFor()}
-                className="flex flex-col items-end shrink-0 max-w-[148px] text-right"
+                className="flex flex-col items-end shrink-0 max-w-[168px] text-right focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ outlineColor: activeMeal.uiColor }}
               >
                 {heroMealSummary.hasEnough && heroMealSummary.average !== null ? (
                   <>
@@ -542,7 +543,7 @@ export default function App() {
                     </span>
                   </>
                 ) : (
-                  <span className="text-[11px] font-bold leading-tight">
+                  <span className="text-[11px] font-bold leading-tight text-balance">
                     {heroMealSummary.statusText}
                   </span>
                 )}
@@ -562,8 +563,8 @@ export default function App() {
                 type="button"
                 onClick={handlePrevMeal}
                 aria-label="Previous meal"
-                className="flex items-center justify-center w-10 h-10 shrink-0"
-                style={{ color: activeMeal.uiColor }}
+                className="flex items-center justify-center w-10 h-10 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ color: activeMeal.uiColor, outlineColor: activeMeal.uiColor }}
               >
                 <ArrowLeft className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -578,8 +579,12 @@ export default function App() {
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => selectMeal(mealId)}
-                      className="relative py-1.5 text-[14px] font-bold whitespace-nowrap"
-                      style={{ color: activeMeal.uiColor, opacity: isActive ? 1 : 0.72 }}
+                      className="relative py-1.5 text-[14px] font-bold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2"
+                      style={{
+                        color: activeMeal.uiColor,
+                        opacity: isActive ? 1 : 0.78,
+                        outlineColor: activeMeal.uiColor,
+                      }}
                     >
                       {MEALS[mealId].label}
                       <span
@@ -599,8 +604,8 @@ export default function App() {
                 type="button"
                 onClick={handleNextMeal}
                 aria-label="Next meal"
-                className="flex items-center justify-center w-10 h-10 shrink-0"
-                style={{ color: activeMeal.uiColor }}
+                className="flex items-center justify-center w-10 h-10 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ color: activeMeal.uiColor, outlineColor: activeMeal.uiColor }}
               >
                 <ArrowRight className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -610,7 +615,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => jumpToRateFor(activeMealId)}
-              className="thali-cta-btn w-full py-3 px-6 rounded-[8px] text-[15px] font-bold tracking-[0.01em] whitespace-nowrap"
+              className="thali-cta-btn w-full py-3 px-6 rounded-[8px] text-[15px] font-bold tracking-[0.01em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{ outlineColor: activeMeal.uiColor }}
             >
               Rate this meal
             </button>

@@ -298,7 +298,7 @@ export function RatingDialSection({
             role="switch"
             aria-checked={demoMode}
             onClick={onToggleDemo}
-            className="flex items-center gap-2.5 px-3.5 py-2 bg-[#FBE7C2] text-[#4A0F12] text-xs font-bold tracking-[0.02em] shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap"
+            className="flex items-center gap-2.5 px-3.5 py-2 bg-[#FBE7C2] text-[#4A0F12] text-xs font-bold tracking-[0.02em] shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
           >
             <span>Demo data</span>
             <span
@@ -339,6 +339,8 @@ export function RatingDialSection({
               <img
                 src={MEALS[confirmation.record.mealId].heroStampSrc}
                 alt={MEALS[confirmation.record.mealId].heroStampAlt}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="block w-full h-auto"
                 style={{
@@ -462,7 +464,7 @@ export function RatingDialSection({
                     setConfirmation(null);
                     setNote('');
                   }}
-                  className="inline-flex items-center gap-2 px-5 py-3 bg-[#BF2413] text-[#FBE7C2] font-bold text-sm shadow-[0_4px_0_#32090B] hover:bg-[#A31B0E] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-[#BF2413] text-[#FBE7C2] font-bold text-sm shadow-[0_4px_0_#32090B] hover:bg-[#A31B0E] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0F12]"
                 >
                   <RotateCcw className="w-4 h-4" aria-hidden="true" />
                   Rate another
@@ -470,7 +472,7 @@ export function RatingDialSection({
                 <button
                   type="button"
                   onClick={() => onJumpToVerdict(confirmation.record.floorId)}
-                  className="inline-flex items-center gap-1.5 px-4 py-3 text-sm font-bold text-[#4A0F12] underline underline-offset-4 hover:opacity-75 whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-4 py-3 text-sm font-bold text-[#4A0F12] underline underline-offset-4 hover:opacity-75 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0F12]"
                 >
                   See floor verdict
                   <ArrowDown className="w-4 h-4" aria-hidden="true" />
@@ -523,7 +525,7 @@ export function RatingDialSection({
                       type="button"
                       onClick={() => setSelectedFloorId(floor.id)}
                       aria-label={floor.label}
-                      className={`py-2.5 text-sm font-display tracking-[0.03em] transition-transform active:translate-y-0.5 ${
+                      className={`py-2.5 text-sm font-display tracking-[0.03em] transition-transform active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2] ${
                         active
                           ? 'bg-[#FBE7C2] text-[#4A0F12] shadow-[0_4px_0_#32090B]'
                           : 'bg-[#0C4E33] text-[#FBE7C2] hover:bg-[#0F5E3E]'
@@ -551,9 +553,9 @@ export function RatingDialSection({
                       disabled={!day.hasStarted}
                       onClick={() => handleSelectDay(day.dateIso)}
                       aria-label={`${day.dayLabel} ${day.shortDate}${day.hasStarted ? '' : ' (upcoming)'}`}
-                      className={`py-2 text-center text-xs font-bold transition-colors ${
+                      className={`py-2 text-center text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2] ${
                         !day.hasStarted
-                          ? 'bg-[#093A26]/60 text-[#FBE7C2]/35 cursor-not-allowed'
+                          ? 'bg-[#093A26]/60 text-[#FBE7C2]/60 cursor-not-allowed'
                           : active
                             ? 'bg-[#FBE7C2] text-[#4A0F12] shadow-[0_3px_0_#32090B]'
                             : 'bg-[#0C4E33] text-[#FBE7C2] hover:bg-[#0F5E3E]'
@@ -587,9 +589,9 @@ export function RatingDialSection({
                         setSelectedMealId(slot.mealId);
                         setFormError('');
                       }}
-                      className={`relative py-2.5 px-2 text-left transition-colors ${
+                      className={`relative py-2.5 px-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2] ${
                         !slot.started
-                          ? 'bg-[#093A26]/60 text-[#FBE7C2]/40 cursor-not-allowed'
+                          ? 'bg-[#093A26]/60 text-[#FBE7C2]/60 cursor-not-allowed'
                           : active
                             ? 'bg-[#FBE7C2] text-[#4A0F12] shadow-[0_4px_0_#32090B]'
                             : 'bg-[#0C4E33] text-[#FBE7C2] hover:bg-[#0F5E3E]'
@@ -632,6 +634,8 @@ export function RatingDialSection({
               <img
                 src={selectedMealConfig.heroStampSrc}
                 alt={selectedMealConfig.heroStampAlt}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="block w-full h-auto"
                 style={{
@@ -798,7 +802,7 @@ export function RatingDialSection({
                       type="button"
                       onClick={() => setScore(value)}
                       aria-label={`Score ${value} out of 5`}
-                      className={`py-3 font-display text-2xl leading-none transition-transform active:translate-y-0.5 ${
+                      className={`py-3 font-display text-2xl leading-none transition-transform active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2] ${
                         active
                           ? 'bg-[#FBE7C2] text-[#4A0F12] shadow-[0_4px_0_#32090B]'
                           : 'bg-[#0C4E33] text-[#FBE7C2] hover:bg-[#0F5E3E]'
@@ -825,7 +829,7 @@ export function RatingDialSection({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Crisp dosa, cold chaas, salty sabzi..."
-                className="w-full px-3.5 py-3 text-[15px] bg-[#0B4A30] text-[#FBE7C2] placeholder:text-[#FBE7C2]/50 border border-[#FBE7C2]/30 focus:outline-none focus:border-[#FBE7C2]"
+                className="w-full px-3.5 py-3 text-[15px] bg-[#0B4A30] text-[#FBE7C2] placeholder:text-[#FBE7C2]/65 border border-[#FBE7C2]/40 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2] focus:border-[#FBE7C2]"
               />
             </div>
 
@@ -837,7 +841,7 @@ export function RatingDialSection({
 
             <button
               type="submit"
-              className="thali-cta-btn w-full py-4 px-7 rounded-[8px] font-display text-2xl tracking-[0.02em]"
+              className="thali-cta-btn w-full py-4 px-7 rounded-[8px] font-display text-2xl tracking-[0.02em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
             >
               {existingVote ? 'Replace rating' : 'Stamp rating'}
             </button>

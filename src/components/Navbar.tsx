@@ -57,7 +57,7 @@ export function Navbar({
         {/* Center: Separate hanging paper meal tokens with serrated bottom edges */}
         <nav
           aria-label="Site sections"
-          className="hidden md:flex items-start gap-[5px] pointer-events-auto"
+          className="hidden lg:flex items-start gap-[5px] pointer-events-auto"
         >
           {MEAL_ORDER.map((mealId, index) => {
             const meal = MEALS[mealId];
@@ -121,10 +121,10 @@ export function Navbar({
           </button>
         </nav>
 
-        {/* Compact mobile hanging paper tokens (Menu + Verdict) */}
+        {/* Compact mobile & tablet hanging paper tokens (Menu + Verdict) */}
         <nav
           aria-label="Mobile menu links"
-          className="flex md:hidden items-start gap-[4px] pointer-events-auto"
+          className="flex lg:hidden items-start gap-[5px] pointer-events-auto"
         >
           <button
             type="button"
@@ -134,7 +134,7 @@ export function Navbar({
             style={{ outlineColor: '#FBE7C2' }}
           >
             <span
-              className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[42px] px-3 pb-[6px] text-[12.5px] font-bold whitespace-nowrap transition-colors"
+              className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[42px] md:h-[48px] px-3 md:px-5 pb-[6px] text-[12.5px] md:text-[14px] font-bold whitespace-nowrap transition-colors"
               style={{
                 backgroundColor: activeSection === 'menu' ? '#BF2413' : '#FBE7C2',
                 color: activeSection === 'menu' ? '#FBE7C2' : '#4A0F12',
@@ -151,7 +151,7 @@ export function Navbar({
             style={{ outlineColor: '#FBE7C2' }}
           >
             <span
-              className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[42px] px-3 pb-[6px] text-[12.5px] font-bold whitespace-nowrap transition-colors"
+              className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[42px] md:h-[48px] px-3 md:px-5 pb-[6px] text-[12.5px] md:text-[14px] font-bold whitespace-nowrap transition-colors"
               style={{
                 backgroundColor: activeSection === 'verdict' ? '#360A0D' : '#FBE7C2',
                 color: activeSection === 'verdict' ? '#FBE7C2' : '#4A0F12',
@@ -172,14 +172,14 @@ export function Navbar({
           aria-label="Go to rating dial"
         >
           <span
-            className="ticket-zigzag-wide ticket-paper-texture flex items-center justify-center gap-1.5 sm:gap-2 h-[42px] md:h-[52px] min-w-[74px] md:min-w-[138px] px-3 md:px-6 pb-[6px] md:pb-[7px] text-[12.5px] md:text-[15px] font-bold tracking-[0.01em] whitespace-nowrap transition-colors duration-300"
+            className="ticket-zigzag-wide ticket-paper-texture flex items-center justify-center gap-1.5 sm:gap-2 h-[42px] md:h-[48px] lg:h-[52px] min-w-[74px] md:min-w-[104px] lg:min-w-[138px] px-3 md:px-4 lg:px-6 pb-[6px] lg:pb-[7px] text-[12.5px] md:text-[14px] lg:text-[15px] font-bold tracking-[0.01em] whitespace-nowrap transition-colors duration-300"
             style={{
               backgroundColor: activeSection === 'rate' ? '#360A0D' : '#FBE7C2',
               color: activeSection === 'rate' ? '#FBE7C2' : '#4A0F12',
             }}
           >
             <Star
-              className="w-3.5 h-3.5 md:w-4 md:h-4"
+              className="w-3.5 h-3.5 lg:w-4 lg:h-4"
               style={{
                 fill: activeSection === 'rate' ? '#FBE7C2' : '#4A0F12',
                 color: activeSection === 'rate' ? '#FBE7C2' : '#4A0F12',

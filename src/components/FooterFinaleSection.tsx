@@ -114,6 +114,8 @@ export function FooterFinaleSection({
         src={FOOTER_SCENE_BG_SRC}
         alt=""
         aria-hidden="true"
+        loading="lazy"
+        decoding="async"
         referrerPolicy="no-referrer"
         draggable={false}
         className="hidden lg:block pointer-events-none absolute inset-0 w-full h-full object-cover scale-105 blur-md opacity-95 select-none"
@@ -131,6 +133,8 @@ export function FooterFinaleSection({
         <img
           src={FOOTER_SCENE_BG_SRC}
           alt="Sunlit sand plaster wall and floor with large 3D red THALI letters and soft leaf shadows"
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           draggable={false}
           className="absolute inset-0 block w-full h-full object-cover select-none pointer-events-none"

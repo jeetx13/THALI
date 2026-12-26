@@ -10,7 +10,7 @@ import {
 } from './footerScene';
 
 test('uses exact supplied 16:9 scene background image', () => {
-  assert.equal(FOOTER_SCENE_BG_SRC, '/food/Gemini_Generated_Image_5be4882469c46912.png');
+  assert.equal(FOOTER_SCENE_BG_SRC, '/food/opt/footer-scene-bg.webp');
 });
 
 test('desktop has 10 to 12 scaled pieces in three overlapping clusters', () => {

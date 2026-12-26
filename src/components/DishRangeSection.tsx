@@ -125,6 +125,8 @@ export function DishRangeSection({
                     <img
                       src={thumb.src}
                       alt=""
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       draggable={false}
                       className="w-[46px] md:w-[58px] h-[36px] md:h-[44px] object-contain"
@@ -314,7 +316,7 @@ function BentoDishCard({
           </span>
           <span
             aria-hidden="true"
-            className="font-display text-[2.2rem] leading-none opacity-15 tabular-nums select-none"
+            className="font-display text-[2.2rem] leading-none opacity-30 tabular-nums select-none"
           >
             {dish.code}
           </span>
@@ -400,6 +402,8 @@ function BentoDishCard({
             <img
               src={photo.src}
               alt={photo.alt}
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               draggable={false}
               className={`block w-full h-full max-h-[260px] object-contain select-none pointer-events-none ${getPhotoScaleClass(photo.kind, 'wide')}`}
@@ -446,6 +450,8 @@ function BentoDishCard({
           <img
             src={photo.src}
             alt={photo.alt}
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             draggable={false}
             className={`block w-full h-full max-h-[360px] object-contain select-none pointer-events-none ${getPhotoScaleClass(photo.kind, 'tall')}`}
@@ -504,6 +510,8 @@ function BentoDishCard({
         <img
           src={photo.src}
           alt={photo.alt}
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           draggable={false}
           className={`block w-full h-full max-h-[175px] object-contain select-none pointer-events-none ${getPhotoScaleClass(photo.kind, 'compact')}`}

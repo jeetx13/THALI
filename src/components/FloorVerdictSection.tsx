@@ -27,32 +27,32 @@ const RIGHT_TEAR_CLIP =
 
 const FLOOR_CUTOUTS: Record<string, { left: string; right: string; leftAlt: string; rightAlt: string }> = {
   'floor-0': {
-    left: '/food/chole-bhature-plate.png',
-    right: '/food/indian-veg-thali.png',
+    left: '/food/opt/chole-bhature-plate.webp',
+    right: '/food/opt/indian-veg-thali.webp',
     leftAlt: 'Chole bhature on a steel plate',
     rightAlt: 'Indian vegetarian thali on a steel plate',
   },
   'floor-1': {
-    left: '/food/idli-sambar-chutney.png',
-    right: '/food/masala-dosa-plate.png',
+    left: '/food/opt/idli-sambar-chutney.webp',
+    right: '/food/opt/masala-dosa-plate.webp',
     leftAlt: 'Idli sambar on a steel plate',
     rightAlt: 'Masala dosa on a steel plate',
   },
   'floor-2': {
-    left: '/food/poha-plate.png',
-    right: '/food/upma-chutney-plate.png',
+    left: '/food/opt/poha-plate.webp',
+    right: '/food/opt/upma-chutney-plate.webp',
     leftAlt: 'Poha with sev on a steel plate',
     rightAlt: 'Upma with chutney on a steel plate',
   },
   'floor-3': {
-    left: '/food/omelette-bread-plate.png',
-    right: '/food/stuffed-paratha-plate.png',
+    left: '/food/opt/omelette-bread-plate.webp',
+    right: '/food/opt/stuffed-paratha-plate.webp',
     leftAlt: 'Omelette and toast on a steel plate',
     rightAlt: 'Stuffed paratha on a steel plate',
   },
   'floor-4': {
-    left: '/food/stuffed-paratha-plate.png',
-    right: '/food/indian-veg-thali.png',
+    left: '/food/opt/stuffed-paratha-plate.webp',
+    right: '/food/opt/indian-veg-thali.webp',
     leftAlt: 'Stuffed paratha on a steel plate',
     rightAlt: 'Indian vegetarian thali on a steel plate',
   },
@@ -73,7 +73,7 @@ function PosterFace({
 
   return (
     <div
-      className="relative w-full h-full flex flex-col justify-between overflow-hidden pl-4 pr-10 sm:px-9 md:px-12 pt-[106px] sm:pt-[118px] pb-[158px] sm:pb-[122px]"
+      className="relative w-full h-full flex flex-col justify-between overflow-hidden pl-4 pr-12 sm:px-12 md:px-14 pt-[106px] sm:pt-[118px] pb-[158px] sm:pb-[122px]"
       style={{ backgroundColor: floor.posterColor, color: floor.posterUiColor }}
     >
       {/* Sunburst + vignette + organic grain */}
@@ -189,6 +189,8 @@ function PosterFace({
           src={cutouts.left}
           alt={cutouts.leftAlt}
           referrerPolicy="no-referrer"
+          loading="lazy"
+          decoding="async"
           className="block w-full h-auto"
           style={{ clipPath: PLATE_CORNER_CLIP, transform: 'rotate(-4deg)' }}
         />
@@ -198,6 +200,8 @@ function PosterFace({
           src={cutouts.right}
           alt={cutouts.rightAlt}
           referrerPolicy="no-referrer"
+          loading="lazy"
+          decoding="async"
           className="block w-full h-auto"
           style={{ clipPath: PLATE_CORNER_CLIP, transform: 'rotate(4deg)' }}
         />
@@ -387,7 +391,7 @@ export function FloorVerdictSection({
           role="switch"
           aria-checked={demoMode}
           onClick={onToggleDemo}
-          className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 bg-[#FBE7C2] text-[#4A0F12] text-[11px] sm:text-xs font-bold shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap shrink-0"
+          className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 bg-[#FBE7C2] text-[#4A0F12] text-[11px] sm:text-xs font-bold shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
         >
           <span>Demo data</span>
           <span
@@ -410,7 +414,7 @@ export function FloorVerdictSection({
         type="button"
         onClick={handleNext}
         aria-label="Tear poster to reveal next floor"
-        className="tear-tab-left-edge absolute right-0 top-[52%] sm:top-1/2 -translate-y-1/2 z-40 flex items-center justify-center w-[28px] sm:w-[40px] h-[96px] sm:h-[126px] bg-[#FBE7C2] text-[#4A0F12] shadow-[-4px_6px_16px_rgba(20,4,3,0.35)] hover:bg-[#FFF2D8] transition-transform hover:-translate-x-1"
+        className="tear-tab-left-edge absolute right-0 top-[52%] sm:top-1/2 -translate-y-1/2 z-40 flex items-center justify-center w-[28px] sm:w-[40px] h-[96px] sm:h-[126px] bg-[#FBE7C2] text-[#4A0F12] shadow-[-4px_6px_16px_rgba(20,4,3,0.35)] hover:bg-[#FFF2D8] transition-transform hover:-translate-x-1 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#4A0F12]"
       >
         <span
           className="text-[10.5px] sm:text-xs font-bold tracking-[0.04em] whitespace-nowrap"
@@ -451,7 +455,7 @@ export function FloorVerdictSection({
                 aria-selected={active}
                 aria-label={`View ${floor.label}`}
                 onClick={() => triggerTearTo(floor.id)}
-                className={`flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-[6px] font-display text-lg sm:text-xl leading-none border-2 transition-transform ${
+                className={`flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-[6px] font-display text-lg sm:text-xl leading-none border-2 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2] ${
                   active
                     ? 'scale-110 -rotate-3 border-[#FBE7C2] shadow-[0_4px_0_rgba(24,6,4,0.42)]'
                     : 'opacity-85 hover:opacity-100 border-[#FBE7C2]/70'
@@ -471,7 +475,7 @@ export function FloorVerdictSection({
         <button
           type="button"
           onClick={() => onRateFloor(currentFloor.id)}
-          className="px-5 sm:px-6 py-3 rounded-[8px] font-bold text-sm sm:text-[15px] shadow-[0_4px_0_#32090B] hover:opacity-95 active:translate-y-[2px] transition-all whitespace-nowrap w-full sm:w-auto"
+          className="px-5 sm:px-6 py-3 rounded-[8px] font-bold text-sm sm:text-[15px] shadow-[0_4px_0_#32090B] hover:opacity-95 active:translate-y-[2px] transition-all whitespace-nowrap w-full sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
           style={{
             backgroundColor: currentFloor.accentCtaBg,
             color: currentFloor.accentCtaText,

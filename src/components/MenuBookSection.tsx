@@ -134,6 +134,8 @@ function LeftSpreadPage({
         <img
           src={theme.heroFood.src}
           alt={theme.heroFood.alt}
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           draggable={false}
           className="relative z-10 w-[80%] max-w-[300px] h-auto pointer-events-none select-none"
@@ -216,10 +218,12 @@ function RightSpreadPage({
                 <img
                   src={thumb.src}
                   alt={thumb.alt}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   draggable={false}
                   className={`w-full h-auto pointer-events-none select-none ${
-                    thumb.src.includes('-bowl.png') ? 'scale-[1.75]' : ''
+                    thumb.src.includes('-bowl.') ? 'scale-[1.75]' : ''
                   }`}
                   style={{ clipPath: thumb.clipPath }}
                 />
@@ -257,7 +261,7 @@ function RightSpreadPage({
                   <button
                     type="button"
                     onClick={() => onRateMeal(mealId)}
-                    className="text-[11px] font-bold uppercase tracking-[0.04em] underline underline-offset-2 text-[#4A0F12] hover:text-[#BF2413] shrink-0"
+                    className="text-[11px] font-bold uppercase tracking-[0.04em] underline underline-offset-2 text-[#4A0F12] hover:text-[#BF2413] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0F12]"
                   >
                     Rate
                   </button>
@@ -348,6 +352,8 @@ function MobileSinglePage({
           <img
             src={theme.heroFood.src}
             alt={theme.heroFood.alt}
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             draggable={false}
             className="relative z-10 w-[90px] h-auto pointer-events-none select-none"
@@ -378,10 +384,12 @@ function MobileSinglePage({
                 <img
                   src={thumb.src}
                   alt={thumb.alt}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   draggable={false}
                   className={`w-full h-auto pointer-events-none select-none ${
-                    thumb.src.includes('-bowl.png') ? 'scale-[1.75]' : ''
+                    thumb.src.includes('-bowl.') ? 'scale-[1.75]' : ''
                   }`}
                   style={{ clipPath: thumb.clipPath }}
                 />
@@ -394,7 +402,7 @@ function MobileSinglePage({
                   <button
                     type="button"
                     onClick={() => onRateMeal(mealId)}
-                    className="text-[10.5px] font-bold uppercase underline underline-offset-2 text-[#4A0F12]"
+                    className="text-[10.5px] font-bold uppercase underline underline-offset-2 text-[#4A0F12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0F12]"
                   >
                     Rate
                   </button>
@@ -651,8 +659,10 @@ export function MenuBookSection({
         className="pointer-events-none hidden xl:block absolute left-[-105px] top-[34%] w-[240px] z-10"
       >
         <img
-          src="/food/poha-plate.png"
+          src="/food/opt/poha-plate.webp"
           alt=""
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="w-full h-auto"
           style={{ clipPath: PLATE_CORNER_CLIP, transform: 'rotate(-14deg)' }}
@@ -663,8 +673,10 @@ export function MenuBookSection({
         className="pointer-events-none hidden xl:block absolute right-[-118px] top-[18%] w-[270px] z-10"
       >
         <img
-          src="/food/indian-veg-thali.png"
+          src="/food/opt/indian-veg-thali.webp"
           alt=""
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="w-full h-auto"
           style={{ clipPath: PLATE_CORNER_CLIP, transform: 'rotate(12deg)' }}
@@ -675,8 +687,10 @@ export function MenuBookSection({
         className="pointer-events-none hidden xl:block absolute right-[-22px] bottom-[2%] w-[260px] z-10"
       >
         <img
-          src="/food/masala-chaas-glass.png"
+          src="/food/opt/masala-chaas-glass.webp"
           alt=""
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="w-full h-auto"
           style={{ clipPath: 'inset(14% 30% 28% 30%)', transform: 'rotate(-8deg)' }}
@@ -708,7 +722,7 @@ export function MenuBookSection({
             role="switch"
             aria-checked={demoMode}
             onClick={onToggleDemo}
-            className="flex items-center gap-2 px-3 py-1.5 bg-[#FBE7C2] text-[#4A0F12] text-[11.5px] font-bold shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap"
+            className="flex items-center gap-2 px-3 py-1.5 bg-[#FBE7C2] text-[#4A0F12] text-[11.5px] font-bold shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
           >
             <span>Demo data</span>
             <span
