@@ -490,6 +490,7 @@ function BentoDishCard({
   }
 
   // Compact photo card
+  const isVegThali = photo.src.includes('indian-veg-thali');
   return (
     <article
       data-testid={`range-card-${dish.key.replace(/[^a-z0-9]+/g, '-')}`}
@@ -505,18 +506,54 @@ function BentoDishCard({
     >
       <div
         className="relative flex-1 min-h-0 flex items-center justify-center overflow-visible"
-        style={{ filter: 'drop-shadow(0 12px 14px rgba(24,8,4,0.28))' }}
+        style={
+          isVegThali
+            ? undefined
+            : { filter: 'drop-shadow(0 12px 14px rgba(24,8,4,0.28))' }
+        }
       >
-        <img
-          src={photo.src}
-          alt={photo.alt}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          draggable={false}
-          className={`block w-full h-full max-h-[175px] object-contain select-none pointer-events-none ${getPhotoScaleClass(photo.kind, 'compact')}`}
-          style={{ clipPath: photo.clipPath }}
-        />
+        {isVegThali ? (
+          <div
+            className={`relative h-full max-h-[175px] max-w-full aspect-[4/3] ${getPhotoScaleClass(photo.kind, 'compact')}`}
+          >
+            <img
+              src={photo.src}
+              alt={photo.alt}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              draggable={false}
+              className="block w-full h-full object-fill select-none pointer-events-none"
+              style={{ filter: 'drop-shadow(0 12px 14px rgba(24,8,4,0.28))' }}
+            />
+            <span
+              data-testid="veg-thali-ai-pill"
+              className="absolute z-10 inline-flex items-center justify-center rounded-full bg-[#FBE7C2] text-[#4A0F12] border border-[#4A0F12]/25 font-sans font-bold tracking-[0.02em] leading-none whitespace-nowrap shadow-[0_2px_6px_rgba(20,6,4,0.24)] select-none"
+              style={{
+                left: '89.5%',
+                top: '82.1%',
+                transform: 'translateX(-50%)',
+                fontSize: '7.5px',
+                padding: '2.5px 5.5px',
+                minWidth: '8.5%',
+                minHeight: '7.5%',
+              }}
+            >
+              AI image
+            </span>
+          </div>
+        ) : (
+          <img
+            src={photo.src}
+            alt={photo.alt}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            draggable={false}
+            className={`block w-full h-full max-h-[175px] object-contain select-none pointer-events-none ${getPhotoScaleClass(photo.kind, 'compact')}`}
+            style={{ clipPath: photo.clipPath }}
+          />
+        )}
       </div>
 
       <div className="relative z-10 flex items-end justify-between gap-2 pt-1.5">
