@@ -213,21 +213,27 @@ function RightSpreadPage({
               key={`${day.id}-${mealId}`}
               className="flex items-center gap-3.5 py-3"
             >
-              {/* Transparent food PNG thumbnail (boost scale on bowls to match plate weight) */}
-              <div className="relative w-[82px] lg:w-[92px] h-[64px] shrink-0 flex items-center justify-center overflow-visible">
-                <img
-                  src={thumb.src}
-                  alt={thumb.alt}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  draggable={false}
-                  className={`w-full h-auto pointer-events-none select-none ${
-                    thumb.src.includes('-bowl.') ? 'scale-[1.75]' : ''
-                  }`}
-                  style={{ clipPath: thumb.clipPath }}
-                />
-              </div>
+              {/* Transparent food thumbnail only when this meal has a matching photo */}
+              {thumb && (
+                <div className="relative w-[82px] lg:w-[92px] h-[64px] shrink-0 flex items-center justify-center overflow-visible">
+                  <img
+                    src={thumb.src}
+                    alt={thumb.alt}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    draggable={false}
+                    className={`w-full h-auto pointer-events-none select-none ${
+                      thumb.src.includes('-bowl.')
+                        ? 'scale-[1.75]'
+                        : thumb.src.includes('-glass.')
+                          ? 'scale-[1.45]'
+                          : ''
+                    }`}
+                    style={{ clipPath: thumb.clipPath }}
+                  />
+                </div>
+              )}
 
               {/* Dishes & window */}
               <div className="min-w-0 flex-1">
@@ -380,20 +386,26 @@ function MobileSinglePage({
 
           return (
             <div key={`${day.id}-${mealId}`} className="flex items-center gap-2.5 py-2">
-              <div className="w-[54px] h-[44px] shrink-0 flex items-center justify-center overflow-visible">
-                <img
-                  src={thumb.src}
-                  alt={thumb.alt}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  draggable={false}
-                  className={`w-full h-auto pointer-events-none select-none ${
-                    thumb.src.includes('-bowl.') ? 'scale-[1.75]' : ''
-                  }`}
-                  style={{ clipPath: thumb.clipPath }}
-                />
-              </div>
+              {thumb && (
+                <div className="w-[54px] h-[44px] shrink-0 flex items-center justify-center overflow-visible">
+                  <img
+                    src={thumb.src}
+                    alt={thumb.alt}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    draggable={false}
+                    className={`w-full h-auto pointer-events-none select-none ${
+                      thumb.src.includes('-bowl.')
+                        ? 'scale-[1.75]'
+                        : thumb.src.includes('-glass.')
+                          ? 'scale-[1.45]'
+                          : ''
+                    }`}
+                    style={{ clipPath: thumb.clipPath }}
+                  />
+                </div>
+              )}
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
                   <h4 className="font-display text-[1.1rem] leading-none text-[#360A0D]">

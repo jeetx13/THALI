@@ -84,29 +84,17 @@ export const RANGE_TAB_THEMES: Record<MealId, RangeTabTheme> = {
   },
 };
 
-/** Exact verified existing transparent PNGs in /public/food/ — zero fabricated or substituted photos */
+/** Exact verified existing WebP copies in /public/food/opt/ — only the 11 allowed dishes show photos */
 const DISH_PHOTO_MAP: Record<string, DishPhotoRef> = {
-  'masala dosa': {
-    src: '/food/opt/masala-dosa-plate.webp',
-    alt: 'Golden masala dosa with sambar and coconut chutney on a steel plate',
-    clipPath: PLATE_CORNER_CLIP,
-    kind: 'plate',
-  },
-  'idli sambar': {
-    src: '/food/opt/idli-sambar-chutney.webp',
-    alt: 'Steamed idlis with sambar and coconut chutney on a steel plate',
-    clipPath: PLATE_CORNER_CLIP,
-    kind: 'plate',
-  },
-  'poha with sev': {
+  poha: {
     src: '/food/opt/poha-plate.webp',
     alt: 'Yellow poha topped with peanuts, sev, and coriander on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
     kind: 'plate',
   },
-  'upma with cashews': {
-    src: '/food/opt/upma-chutney-plate.webp',
-    alt: 'Semolina upma with cashews and red chutney on a steel plate',
+  idli: {
+    src: '/food/opt/idli-sambar-chutney.webp',
+    alt: 'Steamed idlis with sambar and coconut chutney on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
     kind: 'plate',
   },
@@ -116,19 +104,19 @@ const DISH_PHOTO_MAP: Record<string, DishPhotoRef> = {
     clipPath: PLATE_CORNER_CLIP,
     kind: 'plate',
   },
-  'masala omelette': {
+  dosa: {
+    src: '/food/opt/masala-dosa-plate.webp',
+    alt: 'Golden masala dosa with sambar and coconut chutney on a steel plate',
+    clipPath: PLATE_CORNER_CLIP,
+    kind: 'plate',
+  },
+  omelette: {
     src: '/food/opt/omelette-bread-plate.webp',
     alt: 'Folded masala omelette with butter and jam toast on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
     kind: 'plate',
   },
-  'omelette & toast': {
-    src: '/food/opt/omelette-bread-plate.webp',
-    alt: 'Folded masala omelette with butter and jam toast on a steel plate',
-    clipPath: PLATE_CORNER_CLIP,
-    kind: 'plate',
-  },
-  'stuffed paratha': {
+  'aloo paratha': {
     src: '/food/opt/stuffed-paratha-plate.webp',
     alt: 'Two stuffed parathas with curd and mixed pickle on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
@@ -140,37 +128,25 @@ const DISH_PHOTO_MAP: Record<string, DishPhotoRef> = {
     clipPath: PLATE_CORNER_CLIP,
     kind: 'plate',
   },
-  'dal tadka': {
+  'yellow dal': {
     src: '/food/opt/dal-tadka-bowl.webp',
     alt: 'Yellow dal tadka garnished with coriander in a steel katori',
     clipPath: 'inset(26% 24% 26% 24%)',
     kind: 'bowl',
   },
-  'mixed veg sabzi': {
+  'mix veg': {
     src: '/food/opt/mixed-veg-sabzi-bowl.webp',
     alt: 'Mixed vegetable sabzi in a steel katori',
     clipPath: 'inset(26% 24% 26% 24%)',
     kind: 'bowl',
   },
-  'dry sabzi': {
-    src: '/food/opt/mixed-veg-sabzi-bowl.webp',
-    alt: 'Mixed vegetable sabzi in a steel katori',
-    clipPath: 'inset(26% 24% 26% 24%)',
-    kind: 'bowl',
-  },
-  'masala chaas': {
+  chaas: {
     src: '/food/opt/masala-chaas-glass.webp',
     alt: 'Chilled spiced buttermilk in a steel tumbler',
     clipPath: 'inset(14% 30% 28% 30%)',
     kind: 'glass',
   },
-  'veg thali': {
-    src: '/food/opt/indian-veg-thali.webp',
-    alt: 'Full Indian vegetarian thali on a divided steel plate',
-    clipPath: PLATE_CORNER_CLIP,
-    kind: 'plate',
-  },
-  'special veg thali': {
+  'special thali': {
     src: '/food/opt/indian-veg-thali.webp',
     alt: 'Special Indian vegetarian thali on a divided steel plate',
     clipPath: PLATE_CORNER_CLIP,

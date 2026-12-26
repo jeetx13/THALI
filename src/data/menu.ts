@@ -7,7 +7,6 @@ export interface FloorInfo {
   label: string;
   shortLabel: string;
   posterLines: [string, string];
-  wing: string;
   posterColor: string;
   posterHighlight: string;
   posterDeep: string;
@@ -111,7 +110,6 @@ export const FLOORS: FloorInfo[] = [
     label: 'Ground Floor',
     shortLabel: 'G',
     posterLines: ['GROUND', 'FLOOR'],
-    wing: 'East Block',
     posterColor: '#BF2413',
     posterHighlight: '#DE3B24',
     posterDeep: '#7D1209',
@@ -127,7 +125,6 @@ export const FLOORS: FloorInfo[] = [
     label: '1st Floor',
     shortLabel: '1',
     posterLines: ['FIRST', 'FLOOR'],
-    wing: 'Main Wing',
     posterColor: '#12704A',
     posterHighlight: '#1D9464',
     posterDeep: '#09432B',
@@ -143,7 +140,6 @@ export const FLOORS: FloorInfo[] = [
     label: '2nd Floor',
     shortLabel: '2',
     posterLines: ['SECOND', 'FLOOR'],
-    wing: 'Main Wing',
     posterColor: '#E39A0B',
     posterHighlight: '#F5BC38',
     posterDeep: '#A66203',
@@ -159,7 +155,6 @@ export const FLOORS: FloorInfo[] = [
     label: '3rd Floor',
     shortLabel: '3',
     posterLines: ['THIRD', 'FLOOR'],
-    wing: 'North Wing',
     posterColor: '#17668C',
     posterHighlight: '#2785B2',
     posterDeep: '#0D3F59',
@@ -172,10 +167,9 @@ export const FLOORS: FloorInfo[] = [
   },
   {
     id: 'floor-4',
-    label: '4th Floor',
-    shortLabel: '4',
-    posterLines: ['FOURTH', 'FLOOR'],
-    wing: 'Terrace Wing',
+    label: 'Terrace',
+    shortLabel: 'T',
+    posterLines: ['TERRACE', 'FLOOR'],
     posterColor: '#7D283A',
     posterHighlight: '#A33A50',
     posterDeep: '#4B1420',
@@ -193,57 +187,57 @@ export const WEEKLY_MENU: DayMenu[] = [
     id: 'mon',
     day: 'Monday',
     shortDay: 'Mon',
-    breakfast: ['Poha with Sev', 'Masala Chai', 'Banana'],
-    lunch: ['Dal Tadka', 'Mixed Veg Sabzi', 'Steamed Rice', 'Roti', 'Masala Chaas'],
-    dinner: ['Stuffed Paratha', 'Curd & Pickle', 'Dal Fry'],
+    breakfast: ['Poha', 'Sev', 'Banana', 'Tea/Coffee'],
+    lunch: ['Dal Fry', 'Jeera Rice', 'Aloo Gobhi', 'Roti', 'Salad'],
+    dinner: ['Paneer Butter Masala', 'Dal', 'Roti', 'Rice', 'Gulab Jamun'],
   },
   {
     id: 'tue',
     day: 'Tuesday',
     shortDay: 'Tue',
-    breakfast: ['Idli Sambar', 'Coconut Chutney', 'Filter Coffee'],
-    lunch: ['Chole Bhature', 'Pickled Onions', 'Masala Chaas'],
-    dinner: ['Veg Thali', 'Paneer Curry', 'Roti & Rice', 'Gulab Jamun'],
+    breakfast: ['Aloo Paratha', 'Curd', 'Pickle', 'Tea'],
+    lunch: ['Rajma', 'Steamed Rice', 'Mix Veg', 'Roti', 'Raita'],
+    dinner: ['Chana Masala', 'Dal', 'Roti', 'Pulao', 'Papad'],
   },
   {
     id: 'wed',
     day: 'Wednesday',
     shortDay: 'Wed',
-    breakfast: ['Upma with Cashews', 'Tomato Chutney', 'Hot Milk'],
-    lunch: ['Veg Thali', 'Dal Tadka', 'Dry Sabzi', 'Salad'],
-    dinner: ['Masala Dosa', 'Sambar', 'Coconut Chutney'],
+    breakfast: ['Idli', 'Sambar', 'Coconut Chutney', 'Tea'],
+    lunch: ['Kadhi Pakora', 'Rice', 'Bhindi Fry', 'Roti'],
+    dinner: ['Veg Kofta', 'Dal Fry', 'Roti', 'Rice', 'Ice Cream'],
   },
   {
     id: 'thu',
     day: 'Thursday',
     shortDay: 'Thu',
-    breakfast: ['Masala Omelette', 'Butter & Jam Toast', 'Masala Chai'],
-    lunch: ['Mixed Veg Sabzi', 'Dal Tadka', 'Jeera Rice', 'Roti'],
-    dinner: ['Chole Bhature', 'Green Chilli & Lemon', 'Masala Chaas'],
+    breakfast: ['Upma', 'Chutney', 'Boiled Egg/Sprouts'],
+    lunch: ['Chole', 'Puri', 'Rice', 'Boondi Raita'],
+    dinner: ['Yellow Dal', 'Aloo Matar', 'Roti', 'Jeera Rice'],
   },
   {
     id: 'fri',
     day: 'Friday',
     shortDay: 'Fri',
-    breakfast: ['Masala Dosa', 'Idli Sambar', 'Poha & Upma'],
-    lunch: ['Veg Thali', 'Chole Bhature', 'Dal Tadka', 'Masala Chaas'],
-    dinner: ['Stuffed Paratha', 'Mixed Veg Sabzi', 'Dal Tadka', 'Masala Chaas'],
+    breakfast: ['Bread Butter/Jam', 'Omelette', 'Tea'],
+    lunch: ['Dal Makhani', 'Rice', 'Cabbage Sabzi', 'Roti'],
+    dinner: ['Veg Biryani', 'Salan', 'Raita', 'Kheer'],
   },
   {
     id: 'sat',
     day: 'Saturday',
     shortDay: 'Sat',
-    breakfast: ['Stuffed Paratha', 'Fresh Curd', 'Mixed Pickle'],
-    lunch: ['Chole Bhature', 'Dal Tadka', 'Masala Chaas'],
-    dinner: ['Veg Thali', 'Paneer Curry', 'Gulab Jamun'],
+    breakfast: ['Dosa', 'Sambar', 'Chutney', 'Coffee'],
+    lunch: ['Sambar Rice', 'Aloo Jeera', 'Roti', 'Curd'],
+    dinner: ['Pav Bhaji', 'Pulao', 'Salad', 'Chaas'],
   },
   {
     id: 'sun',
     day: 'Sunday',
     shortDay: 'Sun',
-    breakfast: ['Masala Dosa', 'Omelette & Toast', 'Upma'],
-    lunch: ['Special Veg Thali', 'Paneer Curry', 'Mixed Veg Sabzi', 'Gulab Jamun'],
-    dinner: ['Stuffed Paratha', 'Dal Tadka', 'Masala Chaas'],
+    breakfast: ['Chole Bhature', 'Pickle', 'Lassi'],
+    lunch: ['Special Thali', 'Pulao', 'Paneer', 'Dal', 'Puri', 'Sweet'],
+    dinner: ['Khichdi', 'Kadhi', 'Aloo Fry', 'Pickle'],
   },
 ];
 
@@ -267,8 +261,8 @@ export const MEALS: Record<MealId, MealConfig> = {
     servingWindow: '7:30 – 9:30 AM',
     startHourIst: 7,
     startMinuteIst: 30,
-    tagline: 'Masala dosa, idli sambar, poha, upma and omelette.',
-    dishes: ['Masala Dosa', 'Idli Sambar', 'Poha with Sev', 'Upma & Chutney', 'Masala Omelette'],
+    tagline: 'Poha, Aloo Paratha, Idli, Upma, Omelette, Dosa and Chole Bhature.',
+    dishes: ['Poha', 'Aloo Paratha', 'Idli', 'Upma', 'Omelette', 'Dosa', 'Chole Bhature'],
     heroStampSrc: '/food/opt/masala-dosa-plate.webp',
     heroStampAlt: 'Golden rolled masala dosa with sambar and coconut chutney on a steel plate',
     items: [
@@ -370,8 +364,8 @@ export const MEALS: Record<MealId, MealConfig> = {
     servingWindow: '12:30 – 2:30 PM',
     startHourIst: 12,
     startMinuteIst: 30,
-    tagline: 'Veg thali, chole bhature, dal tadka, sabzi and chaas.',
-    dishes: ['Veg Thali', 'Chole Bhature', 'Dal Tadka', 'Mixed Veg Sabzi', 'Masala Chaas'],
+    tagline: 'Dal Fry, Rajma, Kadhi Pakora, Chole, Dal Makhani, Sambar Rice and Special Thali.',
+    dishes: ['Dal Fry', 'Rajma', 'Kadhi Pakora', 'Chole', 'Dal Makhani', 'Sambar Rice', 'Special Thali'],
     heroStampSrc: '/food/opt/indian-veg-thali.webp',
     heroStampAlt: 'Divided steel thali with rice, dal, paneer curry, sabzi, rotis, salad, and gulab jamun',
     items: [
@@ -469,12 +463,12 @@ export const MEALS: Record<MealId, MealConfig> = {
     headlineColor: '#FBE7C2',
     uiColor: '#FBE7C2',
     uiMutedColor: 'rgba(251, 231, 194, 0.88)',
-    servingTimeBig: '20:00',
-    servingWindow: '8:00 – 10:00 PM',
-    startHourIst: 20,
-    startMinuteIst: 0,
-    tagline: 'Stuffed parathas, veg thali, dal tadka, sabzi and chaas.',
-    dishes: ['Stuffed Paratha', 'Veg Thali', 'Dal Tadka', 'Mixed Veg Sabzi', 'Masala Chaas'],
+    servingTimeBig: '19:30',
+    servingWindow: '7:30 – 9:30 PM',
+    startHourIst: 19,
+    startMinuteIst: 30,
+    tagline: 'Paneer Butter Masala, Chana Masala, Veg Kofta, Yellow Dal, Veg Biryani, Pav Bhaji and Khichdi.',
+    dishes: ['Paneer Butter Masala', 'Chana Masala', 'Veg Kofta', 'Yellow Dal', 'Veg Biryani', 'Pav Bhaji', 'Khichdi'],
     heroStampSrc: '/food/opt/stuffed-paratha-plate.webp',
     heroStampAlt: 'Two stuffed parathas with curd and mixed pickle on a steel plate',
     items: [
@@ -570,7 +564,7 @@ export const MEALS: Record<MealId, MealConfig> = {
  *  - 1st Floor: clear best (Lunch) & worst (Breakfast)
  *  - 2nd Floor: tied meals -> never ranks ties as best or worst
  *  - 3rd Floor: only 3 ratings (< MIN_RATINGS = 5) -> shows "Not enough ratings yet (3 of 5)"
- *  - 4th Floor: clear best (Dinner) & worst (Breakfast)
+ *  - Terrace: clear best (Dinner) & worst (Breakfast)
  */
 function buildSampleRatings(): RatingRecord[] {
   const rows: Array<[string, MealId, number, string, string]> = [
@@ -631,7 +625,7 @@ function buildSampleRatings(): RatingRecord[] {
     ['floor-3', 'lunch', 3, 'Salty curry.', '2026-12-24'],
     ['floor-3', 'dinner', 4, 'Good paratha.', '2026-12-25'],
 
-    // 4th Floor (16 votes — Dinner best, Breakfast worst)
+    // Terrace (16 votes — Dinner best, Breakfast worst)
     ['floor-4', 'breakfast', 3, 'Idli was dense.', '2026-12-21'],
     ['floor-4', 'breakfast', 3, 'Cold toast.', '2026-12-22'],
     ['floor-4', 'breakfast', 4, 'Better poha.', '2026-12-23'],
@@ -679,7 +673,7 @@ export interface DayBookTheme {
   tagline: string;
   heroDishName: string;
   heroFood: DayBookFoodRef;
-  mealThumbs: Record<MealId, DayBookFoodRef>;
+  mealThumbs: Record<MealId, DayBookFoodRef | null>;
 }
 
 const FOOD_REFS = {
@@ -733,6 +727,11 @@ const FOOD_REFS = {
     alt: 'Mixed vegetable sabzi in a steel katori',
     clipPath: 'inset(26% 24% 26% 24%)',
   },
+  chaas: {
+    src: '/food/opt/masala-chaas-glass.webp',
+    alt: 'Chilled spiced buttermilk in a steel tumbler',
+    clipPath: 'inset(14% 30% 28% 30%)',
+  },
 } as const;
 
 export const DAY_BOOK_THEMES: Record<DayId, DayBookTheme> = {
@@ -743,10 +742,10 @@ export const DAY_BOOK_THEMES: Record<DayId, DayBookTheme> = {
     headlineColor: '#66110E',
     starburstColor: '#FBE7C2',
     taglineColor: '#4A0F12',
-    tagline: 'Light morning poha, steel thali lunch, warm parathas at dusk.',
-    heroDishName: 'Poha with Sev',
+    tagline: 'Poha with sev to start, dal fry lunch, paneer butter masala at night.',
+    heroDishName: 'Poha',
     heroFood: FOOD_REFS.poha,
-    mealThumbs: { breakfast: FOOD_REFS.poha, lunch: FOOD_REFS.dal, dinner: FOOD_REFS.paratha },
+    mealThumbs: { breakfast: FOOD_REFS.poha, lunch: null, dinner: null },
   },
   tue: {
     dayId: 'tue',
@@ -755,10 +754,10 @@ export const DAY_BOOK_THEMES: Record<DayId, DayBookTheme> = {
     headlineColor: '#4A0F12',
     starburstColor: '#FBE7C2',
     taglineColor: '#4A0F12',
-    tagline: 'Steamed idlis at dawn, puffed bhature at noon, paneer thali tonight.',
-    heroDishName: 'Chole Bhature',
-    heroFood: FOOD_REFS.chole,
-    mealThumbs: { breakfast: FOOD_REFS.idli, lunch: FOOD_REFS.chole, dinner: FOOD_REFS.thali },
+    tagline: 'Aloo paratha and curd morning, rajma with mix veg lunch, chana masala dinner.',
+    heroDishName: 'Aloo Paratha',
+    heroFood: FOOD_REFS.paratha,
+    mealThumbs: { breakfast: FOOD_REFS.paratha, lunch: FOOD_REFS.sabzi, dinner: null },
   },
   wed: {
     dayId: 'wed',
@@ -767,10 +766,10 @@ export const DAY_BOOK_THEMES: Record<DayId, DayBookTheme> = {
     headlineColor: '#FBE7C2',
     starburstColor: '#F1C65D',
     taglineColor: '#FBE7C2',
-    tagline: 'Cashew upma, full midday dal-sabzi thali, crisp masala dosa dinner.',
-    heroDishName: 'Masala Dosa',
-    heroFood: FOOD_REFS.dosa,
-    mealThumbs: { breakfast: FOOD_REFS.upma, lunch: FOOD_REFS.thali, dinner: FOOD_REFS.dosa },
+    tagline: 'Steamed idli sambar start, kadhi pakora lunch, veg kofta and ice cream.',
+    heroDishName: 'Idli',
+    heroFood: FOOD_REFS.idli,
+    mealThumbs: { breakfast: FOOD_REFS.idli, lunch: null, dinner: null },
   },
   thu: {
     dayId: 'thu',
@@ -779,10 +778,10 @@ export const DAY_BOOK_THEMES: Record<DayId, DayBookTheme> = {
     headlineColor: '#FBE7C2',
     starburstColor: '#F4CE79',
     taglineColor: '#FBE7C2',
-    tagline: 'Omelette and toast, comforting jeera rice sabzi, bhature after dark.',
-    heroDishName: 'Omelette & Toast',
-    heroFood: FOOD_REFS.omelette,
-    mealThumbs: { breakfast: FOOD_REFS.omelette, lunch: FOOD_REFS.sabzi, dinner: FOOD_REFS.chole },
+    tagline: 'Upma with chutney morning, chole puri lunch, yellow dal and aloo matar.',
+    heroDishName: 'Upma',
+    heroFood: FOOD_REFS.upma,
+    mealThumbs: { breakfast: FOOD_REFS.upma, lunch: null, dinner: FOOD_REFS.dal },
   },
   fri: {
     dayId: 'fri',
@@ -791,10 +790,10 @@ export const DAY_BOOK_THEMES: Record<DayId, DayBookTheme> = {
     headlineColor: '#FBE7C2',
     starburstColor: '#F6CC68',
     taglineColor: '#FBE7C2',
-    tagline: 'Tiffin-hall classics all morning, big thali lunch, parathas to close.',
-    heroDishName: 'Idli Sambar',
-    heroFood: FOOD_REFS.idli,
-    mealThumbs: { breakfast: FOOD_REFS.dosa, lunch: FOOD_REFS.chole, dinner: FOOD_REFS.paratha },
+    tagline: 'Omelette and toast breakfast, dal makhani lunch, veg biryani and kheer.',
+    heroDishName: 'Omelette',
+    heroFood: FOOD_REFS.omelette,
+    mealThumbs: { breakfast: FOOD_REFS.omelette, lunch: null, dinner: null },
   },
   sat: {
     dayId: 'sat',
@@ -803,10 +802,10 @@ export const DAY_BOOK_THEMES: Record<DayId, DayBookTheme> = {
     headlineColor: '#4A0F12',
     starburstColor: '#FBE7C2',
     taglineColor: '#4A0F12',
-    tagline: 'Weekend stuffed parathas, bhature lunch, gulab jamun thali night.',
-    heroDishName: 'Stuffed Paratha',
-    heroFood: FOOD_REFS.paratha,
-    mealThumbs: { breakfast: FOOD_REFS.paratha, lunch: FOOD_REFS.chole, dinner: FOOD_REFS.thali },
+    tagline: 'Crisp dosa and coffee morning, sambar rice lunch, pav bhaji and chaas.',
+    heroDishName: 'Dosa',
+    heroFood: FOOD_REFS.dosa,
+    mealThumbs: { breakfast: FOOD_REFS.dosa, lunch: null, dinner: FOOD_REFS.chaas },
   },
   sun: {
     dayId: 'sun',
@@ -815,10 +814,10 @@ export const DAY_BOOK_THEMES: Record<DayId, DayBookTheme> = {
     headlineColor: '#FBE7C2',
     starburstColor: '#F1C65D',
     taglineColor: '#FBE7C2',
-    tagline: 'Sunday special thali at noon, golden dosa start, easy paratha dinner.',
-    heroDishName: 'Special Veg Thali',
+    tagline: 'Chole bhature breakfast, Sunday special thali lunch, light khichdi dinner.',
+    heroDishName: 'Special Thali',
     heroFood: FOOD_REFS.thali,
-    mealThumbs: { breakfast: FOOD_REFS.dosa, lunch: FOOD_REFS.thali, dinner: FOOD_REFS.paratha },
+    mealThumbs: { breakfast: FOOD_REFS.chole, lunch: FOOD_REFS.thali, dinner: null },
   },
 };
 

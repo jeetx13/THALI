@@ -8,10 +8,12 @@ import {
   MEALS,
   RATING_DISCLAIMER,
   SAMPLE_RATINGS,
+  WEEKLY_MENU,
   type MealId,
   type RatingRecord,
   type RatingRecordMap,
 } from './data/menu';
+import { getTodayDayIndexIst } from './utils/menuBook';
 import {
   computeAllFloorVerdicts,
   computeMealSummary,
@@ -83,6 +85,8 @@ export default function App() {
   const swipeStartY = useRef<number | null>(null);
 
   const activeMeal = MEALS[activeMealId];
+  const todayMenu = useMemo(() => WEEKLY_MENU[getTodayDayIndexIst(new Date())], []);
+  const todayMealDishesText = `${todayMenu[activeMealId].join(', ')}.`;
 
   // Keep demo data strictly isolated from real browser ratings
   const activeRecords: RatingRecord[] = useMemo(
@@ -388,8 +392,14 @@ export default function App() {
                 <strong className="font-bold" style={{ color: activeMeal.uiColor }}>
                   {activeMeal.label} · {activeMeal.servingWindow}.
                 </strong>{' '}
-                {activeMeal.tagline}
+                {todayMealDishesText}
               </p>
+              <span
+                className="mt-1 inline-block text-[10.5px] font-semibold uppercase tracking-[0.06em] opacity-80"
+                style={{ color: activeMeal.uiMutedColor }}
+              >
+                Illustrative images
+              </span>
             </div>
 
             {/* Bottom center: Underlined text switcher with arrows */}
@@ -514,8 +524,14 @@ export default function App() {
                   className="mt-1 text-[11.5px] leading-[1.26] font-medium"
                   style={{ color: activeMeal.uiMutedColor }}
                 >
-                  {activeMeal.tagline}
+                  {todayMealDishesText}
                 </p>
+                <span
+                  className="mt-0.5 inline-block text-[9.5px] font-semibold uppercase tracking-[0.05em] opacity-80"
+                  style={{ color: activeMeal.uiMutedColor }}
+                >
+                  Illustrative images
+                </span>
               </div>
 
               <button

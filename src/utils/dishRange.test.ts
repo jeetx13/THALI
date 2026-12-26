@@ -25,26 +25,40 @@ test('getUniqueDishesForMeal lists every menu.ts dish strictly once per meal', (
 
 test('getUniqueDishesForMeal aggregates exact serving days accurately', () => {
   const lunch = getUniqueDishesForMeal('lunch');
-  const dal = lunch.find((d) => d.key === 'dal tadka');
-  assert.ok(dal);
-  assert.deepEqual(dal.days, ['Mon', 'Wed', 'Thu', 'Fri', 'Sat']);
-  assert.equal(dal.daysLabel, 'Mon · Wed · Thu · Fri · Sat');
+  const rice = lunch.find((d) => d.key === 'rice');
+  assert.ok(rice);
+  assert.deepEqual(rice.days, ['Wed', 'Thu', 'Fri']);
+  assert.equal(rice.daysLabel, 'Wed · Thu · Fri');
 
-  const chole = lunch.find((d) => d.key === 'chole bhature');
-  assert.ok(chole);
-  assert.deepEqual(chole.days, ['Tue', 'Fri', 'Sat']);
+  const roti = lunch.find((d) => d.key === 'roti');
+  assert.ok(roti);
+  assert.deepEqual(roti.days, ['Mon', 'Tue', 'Wed', 'Fri', 'Sat']);
 });
 
-test('dishes without an existing photo in /public/food/ return null for typographic cards', () => {
-  const breakfast = getUniqueDishesForMeal('breakfast');
-  const chai = breakfast.find((d) => d.key === 'masala chai');
-  assert.ok(chai);
-  assert.equal(chai.photo, null);
-
-  const lunch = getUniqueDishesForMeal('lunch');
-  const rice = lunch.find((d) => d.key === 'steamed rice');
-  assert.ok(rice);
-  assert.equal(rice.photo, null);
+test('only the 11 specified dishes show photos; all others return null for typographic cards', () => {
+  const allowedWithPhoto = new Set([
+    'poha',
+    'idli',
+    'upma',
+    'dosa',
+    'omelette',
+    'aloo paratha',
+    'chole bhature',
+    'yellow dal',
+    'mix veg',
+    'chaas',
+    'special thali',
+  ]);
+  const meals: MealId[] = ['breakfast', 'lunch', 'dinner'];
+  for (const mealId of meals) {
+    for (const dish of getUniqueDishesForMeal(mealId)) {
+      if (allowedWithPhoto.has(dish.key)) {
+        assert.ok(dish.photo, `${mealId}: ${dish.name} must have a photo`);
+      } else {
+        assert.equal(dish.photo, null, `${mealId}: ${dish.name} must be text-only`);
+      }
+    }
+  }
 });
 
 test('no meal tab repeats the same PNG photo src across two cards', () => {

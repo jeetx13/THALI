@@ -31,12 +31,16 @@ test('getIstParts computes Asia/Kolkata date and time accurately', () => {
 });
 
 test('hasMealStartedIst blocks future dates and today unstarted meals', () => {
-  // Saturday 14:00 IST: breakfast (07:30) and lunch (12:30) started; dinner (20:00) not yet!
+  // Saturday 14:00 IST: breakfast (07:30) and lunch (12:30) started; dinner (19:30) not yet!
   assert.equal(hasMealStartedIst('2026-12-25', 'dinner', SAT_1400_IST), true);
   assert.equal(hasMealStartedIst('2026-12-26', 'breakfast', SAT_1400_IST), true);
   assert.equal(hasMealStartedIst('2026-12-26', 'lunch', SAT_1400_IST), true);
   assert.equal(hasMealStartedIst('2026-12-26', 'dinner', SAT_1400_IST), false);
   assert.equal(hasMealStartedIst('2026-12-27', 'breakfast', SAT_1400_IST), false);
+
+  // Exact dinner start boundary at 19:29 vs 19:30 IST (13:59 vs 14:00 UTC)
+  assert.equal(hasMealStartedIst('2026-12-26', 'dinner', new Date('2026-12-26T13:59:00Z')), false);
+  assert.equal(hasMealStartedIst('2026-12-26', 'dinner', new Date('2026-12-26T14:00:00Z')), true);
 });
 
 test('validateRatingDraft rejects future meals and accepts started meals from this week', () => {
@@ -185,4 +189,17 @@ test('analog dial angle maps 0..5 across symmetric scale arc', () => {
   assert.equal(getRatingAngleDeg(0), -112);
   assert.equal(getRatingAngleDeg(2.5), 0);
   assert.equal(getRatingAngleDeg(5), 112);
+});
+
+test('floors list uses Terrace for floor-4 and includes no wing names', () => {
+  assert.equal(FLOORS.length, 5);
+  assert.deepEqual(
+    FLOORS.map((f) => f.label),
+    ['Ground Floor', '1st Floor', '2nd Floor', '3rd Floor', 'Terrace'],
+  );
+  assert.equal(FLOORS[4].id, 'floor-4');
+  assert.deepEqual(FLOORS[4].posterLines, ['TERRACE', 'FLOOR']);
+  for (const floor of FLOORS) {
+    assert.equal('wing' in floor, false);
+  }
 });

@@ -438,7 +438,7 @@ export function FloorVerdictSection({
             {currentVerdict.total.hasEnough
               ? currentVerdict.latestNote
                 ? `“${currentVerdict.latestNote}”`
-                : `${currentFloor.wing} · ${currentVerdict.total.count} votes`
+                : `${currentVerdict.total.count} votes`
               : currentVerdict.total.statusText}
           </p>
         </div>
