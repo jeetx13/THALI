@@ -3,13 +3,20 @@
 This week's hostel mess menu, rated by your floor.
 
 ## Features
-- Breakfast, lunch and dinner hero with layered food scenes
+- Breakfast, lunch and dinner hero that lists today's dishes (India time)
 - Weekly menu book with page turns by swipe, arrows, day tabs or keyboard
-- Dish range for each meal
+- Dish range for each meal, with photo or text-only cards
 - 1 to 5 rating dial with an optional short note
-- Floor verdict posters for Ground to 4th floor
+- Floor verdict posters for Ground, 1st, 2nd, 3rd floor and Terrace
 - Demo data switch, off by default, with clearly marked sample ratings
 - Layouts for desktop and phone, with reduced-motion support
+
+## Meal timings
+| Meal | Time |
+|---|---|
+| Breakfast | 7:30 – 9:30 AM |
+| Lunch | 12:30 – 2:30 PM |
+| Dinner | 7:30 – 9:30 PM |
 
 ## How ratings work
 - Only meals from the current week that have started (India time) can be rated.
@@ -41,7 +48,8 @@ npx tsx --test src/utils/*.test.ts
 ## Limitations
 - Ratings are self-reported and stored in one browser. They are not shared or verified floor results.
 - Clearing browser data or using another browser allows another vote.
-- The hero shows a fixed selection for each meal; the menu book has the day-wise menu.
+- Hero food images are illustrative and may not match the day's dishes.
+- The menu and timings are sample data.
 
 ## Credits
 Food images and footer artwork were generated with Gemini and are illustrative.
