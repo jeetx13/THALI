@@ -45,22 +45,27 @@ export interface AnonymousAuthHandlers {
 export function startAnonymousAuth({ onReady, onError }: AnonymousAuthHandlers): Unsubscribe {
   let signInAttempted = false;
   let cancelled = false;
+  let lastReadyUid: string | null = null;
+
+  const notifyReady = (user: User) => {
+    if (cancelled || lastReadyUid === user.uid) return;
+    lastReadyUid = user.uid;
+    onReady(user);
+  };
 
   const unsubscribe = onAuthStateChanged(
     auth,
     async (user) => {
       if (cancelled) return;
       if (user) {
-        onReady(user);
+        notifyReady(user);
         return;
       }
       if (signInAttempted) return;
       signInAttempted = true;
       try {
         const cred = await signInAnonymously(auth);
-        if (!cancelled) {
-          onReady(cred.user);
-        }
+        notifyReady(cred.user);
       } catch (error) {
         if (!cancelled) {
           onError(error);
@@ -105,6 +110,11 @@ export function subscribeToCurrentWeekRatings({
   onData,
   onError,
 }: SubscribeWeekRatingsParams): Unsubscribe {
+  if (!auth.currentUser || !uid || auth.currentUser.uid !== uid) {
+    onError(new Error('Anonymous sign-in must finish before loading ratings.'));
+    return () => {};
+  }
+
   const { startDateIso, endDateIso } = getIstWeekBounds(now);
 
   const liveQuery = query(
@@ -154,6 +164,14 @@ export function subscribeToCurrentWeekRatings({
  * floorId, mealId, dateIso, score, updatedAt (serverTimestamp).
  */
 export async function saveRatingToFirestore(uid: string, draft: RatingDraft): Promise<string> {
+  if (!auth.currentUser || !uid || auth.currentUser.uid !== uid) {
+    handleFirestoreError(
+      new Error('Anonymous sign-in must finish before saving a rating.'),
+      OperationType.WRITE,
+      RATINGS_COLLECTION,
+    );
+  }
+
   const docId = makeRatingDocId(uid, draft.dateIso, draft.mealId);
   const path = `${RATINGS_COLLECTION}/${docId}`;
   const payload = {
