@@ -2,14 +2,14 @@ import { Star } from 'lucide-react';
 import { MEAL_ORDER, MEALS, type MealId } from '../data/menu';
 import { BrandMark } from './BrandMark';
 
-export type ActiveSection = 'hero' | 'rate' | 'verdict';
+export type ActiveSection = 'hero' | 'menu' | 'rate' | 'verdict';
 
 interface NavbarProps {
   activeMealId: MealId;
   activeSection: ActiveSection;
   logoColor: string;
   onSelectMeal: (mealId: MealId) => void;
-  onOpenMenu: () => void;
+  onJumpToMenu: () => void;
   onJumpToVerdict: () => void;
   onJumpToRate: () => void;
   onResetHome: () => void;
@@ -25,7 +25,7 @@ export function Navbar({
   activeSection,
   logoColor,
   onSelectMeal,
-  onOpenMenu,
+  onJumpToMenu,
   onJumpToVerdict,
   onJumpToRate,
   onResetHome,
@@ -86,11 +86,18 @@ export function Navbar({
 
           <button
             type="button"
-            onClick={onOpenMenu}
+            onClick={onJumpToMenu}
+            aria-current={activeSection === 'menu' ? 'page' : undefined}
             className="ticket-zigzag ticket-hang-alt focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: '#FBE7C2' }}
           >
-            <span className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[52px] min-w-[96px] px-5 pb-[7px] text-[15px] font-bold tracking-[0.01em] whitespace-nowrap bg-[#FBE7C2] text-[#4A0F12] hover:bg-[#FFF2D8] transition-colors">
+            <span
+              className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[52px] min-w-[96px] px-5 pb-[7px] text-[15px] font-bold tracking-[0.01em] whitespace-nowrap transition-colors duration-300"
+              style={{
+                backgroundColor: activeSection === 'menu' ? '#BF2413' : '#FBE7C2',
+                color: activeSection === 'menu' ? '#FBE7C2' : '#4A0F12',
+              }}
+            >
               Menu
             </span>
           </button>
@@ -121,11 +128,18 @@ export function Navbar({
         >
           <button
             type="button"
-            onClick={onOpenMenu}
+            onClick={onJumpToMenu}
+            aria-current={activeSection === 'menu' ? 'page' : undefined}
             className="ticket-zigzag focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: '#FBE7C2' }}
           >
-            <span className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[42px] px-3 pb-[6px] text-[12.5px] font-bold whitespace-nowrap bg-[#FBE7C2] text-[#4A0F12]">
+            <span
+              className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[42px] px-3 pb-[6px] text-[12.5px] font-bold whitespace-nowrap transition-colors"
+              style={{
+                backgroundColor: activeSection === 'menu' ? '#BF2413' : '#FBE7C2',
+                color: activeSection === 'menu' ? '#FBE7C2' : '#4A0F12',
+              }}
+            >
               Menu
             </span>
           </button>

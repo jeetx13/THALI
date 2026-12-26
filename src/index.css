@@ -279,6 +279,100 @@
   filter: drop-shadow(0 20px 36px rgba(24, 6, 4, 0.42));
 }
 
+/* Warm walnut wooden mess table surface (matches reference 07-menu-book) */
+.wood-table-surface {
+  background-color: #6b4120;
+  background-image:
+    radial-gradient(ellipse 75% 65% at 50% 48%, rgba(168, 114, 58, 0.42) 0%, rgba(56, 30, 12, 0.65) 100%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(36, 18, 6, 0.14) 0px,
+      rgba(36, 18, 6, 0.04) 6px,
+      rgba(182, 128, 70, 0.08) 12px,
+      rgba(36, 18, 6, 0.08) 19px,
+      transparent 20px,
+      transparent 44px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgba(32, 15, 5, 0.12) 0px,
+      rgba(32, 15, 5, 0.12) 2px,
+      transparent 2px,
+      transparent 160px
+    );
+}
+
+/* Printed menu book 3D stage */
+.menu-book-stage {
+  perspective: 2000px;
+  perspective-origin: 50% 48%;
+}
+
+.menu-book-shadow {
+  box-shadow:
+    0 30px 60px rgba(24, 10, 4, 0.56),
+    0 12px 24px rgba(24, 10, 4, 0.36);
+}
+
+.menu-book-sheet {
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.menu-book-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  isolation: isolate;
+}
+
+.menu-book-face-back {
+  transform: rotateY(180deg);
+}
+
+/* Subtle realistic paper sheen and center binding crease */
+.menu-page-cream {
+  background-color: #fbe7c2;
+  background-image:
+    linear-gradient(90deg, rgba(64, 24, 12, 0.14) 0%, rgba(64, 24, 12, 0.04) 4%, transparent 12%, rgba(255, 250, 238, 0.35) 55%, rgba(64, 24, 12, 0.05) 100%),
+    radial-gradient(rgba(74, 15, 18, 0.04) 0.7px, transparent 0.7px);
+  background-size: 100% 100%, 7px 7px;
+}
+
+.menu-page-left-shade {
+  background-image: linear-gradient(
+    90deg,
+    rgba(30, 8, 4, 0.06) 0%,
+    transparent 12%,
+    transparent 88%,
+    rgba(30, 8, 4, 0.24) 100%
+  );
+}
+
+.menu-page-right-shade {
+  background-image: linear-gradient(
+    90deg,
+    rgba(30, 8, 4, 0.22) 0%,
+    rgba(30, 8, 4, 0.06) 6%,
+    transparent 16%,
+    transparent 96%,
+    rgba(30, 8, 4, 0.06) 100%
+  );
+}
+
+@keyframes book-fade-in {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.book-reduced-fade {
+  animation: book-fade-in 240ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .leaf-sway-a,
   .leaf-sway-b {

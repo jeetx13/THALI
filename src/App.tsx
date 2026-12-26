@@ -27,7 +27,7 @@ import { WallAtmosphere } from './components/WallAtmosphere';
 import { Preloader } from './components/Preloader';
 import { Navbar, type ActiveSection } from './components/Navbar';
 import { FoodComposition } from './components/FoodComposition';
-import { MenuSlipModal } from './components/MenuSlipModal';
+import { MenuBookSection } from './components/MenuBookSection';
 import { RatingDialSection } from './components/RatingDialSection';
 import { FloorVerdictSection } from './components/FloorVerdictSection';
 
@@ -70,7 +70,6 @@ export default function App() {
 
   const [activeMealId, setActiveMealId] = useState<MealId>('breakfast');
   const [activeSection, setActiveSection] = useState<ActiveSection>('hero');
-  const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [preferredRateMealId, setPreferredRateMealId] = useState<MealId>('breakfast');
   const [preferredRateFloorId, setPreferredRateFloorId] = useState<string>(FLOORS[1].id);
   const [activeVerdictFloorId, setActiveVerdictFloorId] = useState<string>(FLOORS[0].id);
@@ -101,7 +100,7 @@ export default function App() {
     FLOORS.find((f) => f.id === activeVerdictFloorId) ?? FLOORS[0];
 
   const navbarLogoColor = useMemo(() => {
-    if (activeSection === 'rate') return '#FBE7C2';
+    if (activeSection === 'menu' || activeSection === 'rate') return '#FBE7C2';
     if (activeSection === 'verdict') return activeVerdictFloor.posterUiColor;
     return activeMeal.uiColor;
   }, [activeSection, activeMeal.uiColor, activeVerdictFloor.posterUiColor]);
@@ -116,6 +115,7 @@ export default function App() {
   // Track which full-screen section is currently in view for Navbar highlight & logo contrast
   useEffect(() => {
     const updateActiveSection = () => {
+      const menuEl = document.getElementById('menu-book');
       const rateEl = document.getElementById('rate');
       const verdictEl = document.getElementById('verdict');
       const marker = window.scrollY + window.innerHeight * 0.35;
@@ -124,6 +124,8 @@ export default function App() {
         setActiveSection('verdict');
       } else if (rateEl && marker >= rateEl.offsetTop) {
         setActiveSection('rate');
+      } else if (menuEl && marker >= menuEl.offsetTop) {
+        setActiveSection('menu');
       } else {
         setActiveSection('hero');
       }
@@ -216,11 +218,10 @@ export default function App() {
     [realVotes],
   );
 
-  // Keyboard navigation (ArrowLeft / ArrowRight) strictly when near hero and no modal/input focused
+  // Keyboard navigation (ArrowLeft / ArrowRight) strictly when near hero and no input focused
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (menuOpen) return;
-      if (window.scrollY > window.innerHeight * 0.5) return;
+      if (activeSection !== 'hero') return;
       const target = event.target as HTMLElement | null;
       if (
         target &&
@@ -240,7 +241,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [menuOpen, handleNextMeal, handlePrevMeal]);
+  }, [activeSection, handleNextMeal, handlePrevMeal]);
 
   // Subtle heavy settle on the giant headline behind the food when switching meals
   useEffect(() => {
@@ -257,7 +258,6 @@ export default function App() {
 
   // Horizontal touch / pointer swipe on the hero stage
   const handlePointerDown = (event: React.PointerEvent<HTMLElement>) => {
-    if (menuOpen) return;
     if ((event.target as HTMLElement).closest('button, a, input')) return;
     swipeStartX.current = event.clientX;
     swipeStartY.current = event.clientY;
@@ -290,11 +290,10 @@ export default function App() {
         activeSection={activeSection}
         logoColor={navbarLogoColor}
         onSelectMeal={(mealId) => selectMeal(mealId, true)}
-        onOpenMenu={() => setMenuOpen(true)}
+        onJumpToMenu={() => scrollToElement('menu-book')}
         onJumpToVerdict={() => jumpToVerdictFor()}
         onJumpToRate={() => jumpToRateFor(activeMealId)}
         onResetHome={() => {
-          setMenuOpen(false);
           selectMeal('breakfast', true);
         }}
         hideLogo={!preloaderDone}
@@ -607,6 +606,16 @@ export default function App() {
         </footer>
       </main>
 
+      {/* Printed weekly menu book on a wooden table with 3D CSS page turns */}
+      <MenuBookSection
+        activeRecords={activeRecords}
+        demoMode={demoMode}
+        onToggleDemo={() => setDemoMode((prev) => !prev)}
+        onRateMeal={(mealId) => jumpToRateFor(mealId)}
+        reducedMotion={reducedMotion}
+        isKeyboardActive={activeSection === 'menu'}
+      />
+
       {/* Connected Sections A & B: Analog kitchen-scale Rating Dial + Stamped "RATED" paper slip */}
       <RatingDialSection
         realVotes={realVotes}
@@ -629,13 +638,6 @@ export default function App() {
         onToggleDemo={() => setDemoMode((prev) => !prev)}
         onRateFloor={(floorId) => jumpToRateFor(activeMealId, floorId)}
         reducedMotion={reducedMotion}
-      />
-
-      <MenuSlipModal
-        open={menuOpen}
-        activeMealId={activeMealId}
-        onClose={() => setMenuOpen(false)}
-        onSelectMeal={(mealId) => selectMeal(mealId, true)}
       />
     </div>
   );

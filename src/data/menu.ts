@@ -662,3 +662,163 @@ function buildSampleRatings(): RatingRecord[] {
 }
 
 export const SAMPLE_RATINGS: RatingRecord[] = buildSampleRatings();
+
+export interface DayBookFoodRef {
+  src: string;
+  alt: string;
+  clipPath: string;
+}
+
+export interface DayBookTheme {
+  dayId: DayId;
+  leftBg: string;
+  leftEdge: string;
+  headlineColor: string;
+  starburstColor: string;
+  taglineColor: string;
+  tagline: string;
+  heroDishName: string;
+  heroFood: DayBookFoodRef;
+  mealThumbs: Record<MealId, DayBookFoodRef>;
+}
+
+const FOOD_REFS = {
+  poha: {
+    src: '/food/poha-plate.png',
+    alt: 'Poha with peanuts and sev on a steel plate',
+    clipPath: PLATE_CORNER_CLIP,
+  },
+  idli: {
+    src: '/food/idli-sambar-chutney.png',
+    alt: 'Steamed idlis with sambar and coconut chutney on a steel plate',
+    clipPath: PLATE_CORNER_CLIP,
+  },
+  upma: {
+    src: '/food/upma-chutney-plate.png',
+    alt: 'Upma with cashews and red chutney on a steel plate',
+    clipPath: PLATE_CORNER_CLIP,
+  },
+  omelette: {
+    src: '/food/omelette-bread-plate.png',
+    alt: 'Masala omelette with butter and jam toast on a steel plate',
+    clipPath: PLATE_CORNER_CLIP,
+  },
+  dosa: {
+    src: '/food/masala-dosa-plate.png',
+    alt: 'Golden masala dosa with sambar and chutney on a steel plate',
+    clipPath: PLATE_CORNER_CLIP,
+  },
+  chole: {
+    src: '/food/chole-bhature-plate.png',
+    alt: 'Chole bhature with onion and pickle on a steel plate',
+    clipPath: PLATE_CORNER_CLIP,
+  },
+  paratha: {
+    src: '/food/stuffed-paratha-plate.png',
+    alt: 'Stuffed parathas with curd and pickle on a steel plate',
+    clipPath: PLATE_CORNER_CLIP,
+  },
+  thali: {
+    src: '/food/indian-veg-thali.png',
+    alt: 'Full Indian vegetarian thali on a divided steel plate',
+    clipPath: PLATE_CORNER_CLIP,
+  },
+  dal: {
+    src: '/food/dal-tadka-bowl.png',
+    alt: 'Yellow dal tadka in a steel katori',
+    clipPath: 'inset(26% 24% 26% 24%)',
+  },
+  sabzi: {
+    src: '/food/mixed-veg-sabzi-bowl.png',
+    alt: 'Mixed vegetable sabzi in a steel katori',
+    clipPath: 'inset(26% 24% 26% 24%)',
+  },
+} as const;
+
+export const DAY_BOOK_THEMES: Record<DayId, DayBookTheme> = {
+  mon: {
+    dayId: 'mon',
+    leftBg: '#EC9A7E',
+    leftEdge: '#C72B17',
+    headlineColor: '#66110E',
+    starburstColor: '#FBE7C2',
+    taglineColor: '#4A0F12',
+    tagline: 'Light morning poha, steel thali lunch, warm parathas at dusk.',
+    heroDishName: 'Poha with Sev',
+    heroFood: FOOD_REFS.poha,
+    mealThumbs: { breakfast: FOOD_REFS.poha, lunch: FOOD_REFS.dal, dinner: FOOD_REFS.paratha },
+  },
+  tue: {
+    dayId: 'tue',
+    leftBg: '#E39A0B',
+    leftEdge: '#9E6103',
+    headlineColor: '#4A0F12',
+    starburstColor: '#FBE7C2',
+    taglineColor: '#4A0F12',
+    tagline: 'Steamed idlis at dawn, puffed bhature at noon, paneer thali tonight.',
+    heroDishName: 'Chole Bhature',
+    heroFood: FOOD_REFS.chole,
+    mealThumbs: { breakfast: FOOD_REFS.idli, lunch: FOOD_REFS.chole, dinner: FOOD_REFS.thali },
+  },
+  wed: {
+    dayId: 'wed',
+    leftBg: '#2A8963',
+    leftEdge: '#0D4D32',
+    headlineColor: '#FBE7C2',
+    starburstColor: '#F1C65D',
+    taglineColor: '#FBE7C2',
+    tagline: 'Cashew upma, full midday dal-sabzi thali, crisp masala dosa dinner.',
+    heroDishName: 'Masala Dosa',
+    heroFood: FOOD_REFS.dosa,
+    mealThumbs: { breakfast: FOOD_REFS.upma, lunch: FOOD_REFS.thali, dinner: FOOD_REFS.dosa },
+  },
+  thu: {
+    dayId: 'thu',
+    leftBg: '#27779E',
+    leftEdge: '#0E3F58',
+    headlineColor: '#FBE7C2',
+    starburstColor: '#F4CE79',
+    taglineColor: '#FBE7C2',
+    tagline: 'Omelette and toast, comforting jeera rice sabzi, bhature after dark.',
+    heroDishName: 'Omelette & Toast',
+    heroFood: FOOD_REFS.omelette,
+    mealThumbs: { breakfast: FOOD_REFS.omelette, lunch: FOOD_REFS.sabzi, dinner: FOOD_REFS.chole },
+  },
+  fri: {
+    dayId: 'fri',
+    leftBg: '#CF412B',
+    leftEdge: '#7D150A',
+    headlineColor: '#FBE7C2',
+    starburstColor: '#F6CC68',
+    taglineColor: '#FBE7C2',
+    tagline: 'Tiffin-hall classics all morning, big thali lunch, parathas to close.',
+    heroDishName: 'Idli Sambar',
+    heroFood: FOOD_REFS.idli,
+    mealThumbs: { breakfast: FOOD_REFS.dosa, lunch: FOOD_REFS.chole, dinner: FOOD_REFS.paratha },
+  },
+  sat: {
+    dayId: 'sat',
+    leftBg: '#D88B38',
+    leftEdge: '#8D4908',
+    headlineColor: '#4A0F12',
+    starburstColor: '#FBE7C2',
+    taglineColor: '#4A0F12',
+    tagline: 'Weekend stuffed parathas, bhature lunch, gulab jamun thali night.',
+    heroDishName: 'Stuffed Paratha',
+    heroFood: FOOD_REFS.paratha,
+    mealThumbs: { breakfast: FOOD_REFS.paratha, lunch: FOOD_REFS.chole, dinner: FOOD_REFS.thali },
+  },
+  sun: {
+    dayId: 'sun',
+    leftBg: '#9B3A50',
+    leftEdge: '#541624',
+    headlineColor: '#FBE7C2',
+    starburstColor: '#F1C65D',
+    taglineColor: '#FBE7C2',
+    tagline: 'Sunday special thali at noon, golden dosa start, easy paratha dinner.',
+    heroDishName: 'Special Veg Thali',
+    heroFood: FOOD_REFS.thali,
+    mealThumbs: { breakfast: FOOD_REFS.dosa, lunch: FOOD_REFS.thali, dinner: FOOD_REFS.paratha },
+  },
+};
+
