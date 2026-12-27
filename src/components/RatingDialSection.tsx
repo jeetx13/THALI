@@ -277,7 +277,7 @@ export function RatingDialSection({
       id="rate"
       data-testid="rating-section"
       aria-labelledby="rating-section-title"
-      className="relative min-h-[100dvh] w-full flex flex-col justify-center overflow-hidden wall-transition py-20 md:py-24 px-4 sm:px-8 md:px-12"
+      className="relative min-h-[100dvh] w-full flex flex-col justify-center overflow-hidden wall-transition pt-[calc(5rem+env(safe-area-inset-top))] pb-[max(5rem,env(safe-area-inset-bottom))] md:py-24 pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] sm:px-8 md:px-12"
       style={{ backgroundColor: sectionBg, color: CREAM }}
     >
       {/* Atmosphere layers */}
@@ -321,7 +321,7 @@ export function RatingDialSection({
             role="switch"
             aria-checked={demoMode}
             onClick={onToggleDemo}
-            className="flex items-center gap-2.5 px-3.5 py-2 bg-[#FBE7C2] text-[#4A0F12] text-xs font-bold tracking-[0.02em] shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
+            className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 bg-[#FBE7C2] text-[#4A0F12] text-xs font-bold tracking-[0.02em] shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
           >
             <span>Demo data</span>
             <span
@@ -557,7 +557,7 @@ export function RatingDialSection({
                       type="button"
                       onClick={() => setSelectedFloorId(floor.id)}
                       aria-label={floor.label}
-                      className={`py-2.5 text-sm font-display tracking-[0.03em] transition-transform active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2] ${
+                      className={`min-h-[44px] py-2.5 text-sm font-display tracking-[0.03em] transition-transform active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2] ${
                         active
                           ? 'bg-[#FBE7C2] text-[#4A0F12] shadow-[0_4px_0_#32090B]'
                           : 'bg-[#0C4E33] text-[#FBE7C2] hover:bg-[#0F5E3E]'
@@ -575,7 +575,7 @@ export function RatingDialSection({
               <legend className="text-xs font-bold uppercase tracking-[0.06em] text-[#FBE7C2]/85 mb-2">
                 This week (Asia/Kolkata)
               </legend>
-              <div className="grid grid-cols-7 gap-1.5">
+              <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
                 {days.map((day) => {
                   const active = day.dateIso === selectedDateIso;
                   return (

@@ -50,7 +50,7 @@ export function DishRangeSection({
       data-bento-variant={theme.bentoVariant}
       data-dish-count={dishes.length}
       aria-labelledby="dish-range-heading"
-      className="relative w-full min-h-[100dvh] lg:h-[100dvh] flex flex-col overflow-hidden wall-transition pt-[68px] md:pt-[78px] pb-6 lg:pb-5 px-4 sm:px-7 md:px-10"
+      className="relative w-full min-h-[100dvh] lg:h-[100dvh] flex flex-col overflow-hidden wall-transition pt-[calc(68px+env(safe-area-inset-top))] md:pt-[calc(78px+env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:pb-5 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-7 md:px-10"
       style={{ backgroundColor: theme.wallColor, color: theme.captionColor }}
     >
       {/* Subtle wall atmosphere: radial light, soft drifting leaf silhouettes, static grain */}
@@ -110,7 +110,7 @@ export function DishRangeSection({
                 aria-selected={isActive}
                 data-testid={`range-tab-${mealId}`}
                 onClick={() => handleSelectTab(mealId)}
-                className="group flex items-center gap-2 sm:gap-2.5 text-left transition-transform focus-visible:outline-2 focus-visible:outline-offset-4"
+                className="group flex items-center gap-2 sm:gap-2.5 min-h-[44px] text-left transition-transform focus-visible:outline-2 focus-visible:outline-offset-4"
                 style={{
                   color: isActive ? theme.tabActiveColor : theme.tabInactiveColor,
                   outlineColor: theme.tabActiveColor,
@@ -342,7 +342,7 @@ function BentoDishCard({
             type="button"
             onClick={onRate}
             aria-label={`Rate ${mealId} featuring ${dish.name}`}
-            className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
               backgroundColor: palette.badgeBg,
               color: palette.badgeText,
@@ -414,7 +414,7 @@ function BentoDishCard({
             type="button"
             onClick={onRate}
             aria-label={`Rate ${mealId} featuring ${dish.name}`}
-            className="absolute right-0 bottom-0 w-10 h-10 rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="absolute right-0 bottom-0 w-11 h-11 rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
               backgroundColor: palette.badgeBg,
               color: palette.badgeText,
@@ -475,7 +475,7 @@ function BentoDishCard({
             type="button"
             onClick={onRate}
             aria-label={`Rate ${mealId} featuring ${dish.name}`}
-            className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
               backgroundColor: palette.badgeBg,
               color: palette.badgeText,
@@ -572,7 +572,7 @@ function BentoDishCard({
           type="button"
           onClick={onRate}
           aria-label={`Rate ${mealId} featuring ${dish.name}`}
-          className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{
             backgroundColor: palette.badgeBg,
             color: palette.badgeText,

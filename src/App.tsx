@@ -1,6 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowLeft, ArrowRight, Star } from 'lucide-react';
 import {
   FLOORS,
@@ -50,8 +49,6 @@ const FloorVerdictSection = lazy(() =>
 const FooterFinaleSection = lazy(() =>
   import('./components/FooterFinaleSection').then((m) => ({ default: m.FooterFinaleSection })),
 );
-
-gsap.registerPlugin(ScrollTrigger);
 
 function getDesktopTitleClass(mealId: MealId): string {
   switch (mealId) {
@@ -199,7 +196,7 @@ export default function App() {
     }
   }, []);
 
-  // Lazily load Firebase and run silent Anonymous Auth (no login screen)
+  // Lazily load Firebase after first paint/idle so hero stays fast on mobile data
   useEffect(() => {
     if (!isOnline) {
       setSyncState('offline');
@@ -209,34 +206,56 @@ export default function App() {
 
     let cancelled = false;
     let unsubscribe: (() => void) | undefined;
+    let idleId: number | undefined;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+
+    const loadAuth = () => {
+      if (cancelled) return;
+      import('./services/ratingsService')
+        .then(({ startAnonymousAuth }) => {
+          if (cancelled) return;
+          unsubscribe = startAnonymousAuth({
+            onReady: (user) => {
+              if (cancelled) return;
+              setAuthUid(user.uid);
+              setSyncError(undefined);
+            },
+            onError: (error) => {
+              if (cancelled) return;
+              const classified = classifyFirebaseError(error);
+              setSyncState(classified.kind);
+              setSyncError(classified.message);
+            },
+          });
+        })
+        .catch((error) => {
+          if (cancelled) return;
+          const classified = classifyFirebaseError(error);
+          setSyncState(classified.kind);
+          setSyncError(classified.message);
+        });
+    };
 
     setSyncState('loading');
-    import('./services/ratingsService')
-      .then(({ startAnonymousAuth }) => {
-        if (cancelled) return;
-        unsubscribe = startAnonymousAuth({
-          onReady: (user) => {
-            if (cancelled) return;
-            setAuthUid(user.uid);
-            setSyncError(undefined);
-          },
-          onError: (error) => {
-            if (cancelled) return;
-            const classified = classifyFirebaseError(error);
-            setSyncState(classified.kind);
-            setSyncError(classified.message);
-          },
-        });
-      })
-      .catch((error) => {
-        if (cancelled) return;
-        const classified = classifyFirebaseError(error);
-        setSyncState(classified.kind);
-        setSyncError(classified.message);
-      });
+    const win = typeof window !== 'undefined' ? (window as Window & {
+      requestIdleCallback?: (cb: IdleRequestCallback, opts?: IdleRequestOptions) => number;
+      cancelIdleCallback?: (id: number) => void;
+    }) : undefined;
+
+    if (authRetryKey > 0 || !win) {
+      loadAuth();
+    } else if (typeof win.requestIdleCallback === 'function') {
+      idleId = win.requestIdleCallback(loadAuth, { timeout: 1500 });
+    } else {
+      timerId = globalThis.setTimeout(loadAuth, 250);
+    }
 
     return () => {
       cancelled = true;
+      if (idleId !== undefined && typeof win?.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timerId !== undefined) globalThis.clearTimeout(timerId);
       unsubscribe?.();
     };
   }, [authRetryKey, isOnline]);
@@ -523,7 +542,7 @@ export default function App() {
           swipeStartX.current = null;
           swipeStartY.current = null;
         }}
-        className="relative min-h-[100dvh] w-full flex flex-col justify-between overflow-hidden wall-transition pt-[56px] md:pt-[68px] pb-4 sm:pb-6 md:pb-8 touch-pan-y"
+        className="relative min-h-[100dvh] w-full flex flex-col justify-between overflow-hidden wall-transition pt-[calc(58px+env(safe-area-inset-top))] md:pt-[calc(68px+env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 md:pb-8 touch-pan-y"
         style={{ backgroundColor: activeMeal.wallColor }}
         aria-label={`${activeMeal.label} mess menu`}
       >
@@ -573,7 +592,7 @@ export default function App() {
 
         {/* Bottom hero bar: strictly 3 quiet zones (matches reference screenshots) */}
         <footer
-          className="relative z-30 w-full px-4 sm:px-7 md:px-9 pt-2 sm:pt-3"
+          className="relative z-30 w-full pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-7 md:px-9 pt-2 sm:pt-3"
           style={{ color: activeMeal.uiColor }}
         >
           {/* Desktop 3-zone bar */}
@@ -745,7 +764,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => jumpToVerdictFor()}
-                className="flex flex-col items-end shrink-0 max-w-[168px] text-right focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="flex flex-col items-end justify-end shrink-0 min-h-[44px] min-w-[44px] max-w-[168px] text-right focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ outlineColor: activeMeal.uiColor }}
               >
                 {!demoMode && syncState !== 'ready' ? (
@@ -797,13 +816,13 @@ export default function App() {
                 type="button"
                 onClick={handlePrevMeal}
                 aria-label="Previous meal"
-                className="flex items-center justify-center w-10 h-10 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="flex items-center justify-center w-11 h-11 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ color: activeMeal.uiColor, outlineColor: activeMeal.uiColor }}
               >
                 <ArrowLeft className="w-5 h-5" aria-hidden="true" />
               </button>
 
-              <div className="flex items-center justify-center gap-4">
+              <div className="flex items-center justify-center gap-2 sm:gap-4">
                 {MEAL_ORDER.map((mealId) => {
                   const isActive = mealId === activeMealId;
                   return (
@@ -813,7 +832,7 @@ export default function App() {
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => selectMeal(mealId)}
-                      className="relative py-1.5 text-[14px] font-bold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2"
+                      className="relative inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-1.5 text-[14px] font-bold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2"
                       style={{
                         color: activeMeal.uiColor,
                         opacity: isActive ? 1 : 0.78,
@@ -823,7 +842,7 @@ export default function App() {
                       {MEALS[mealId].label}
                       <span
                         aria-hidden="true"
-                        className="absolute left-0 right-0 bottom-0 h-[3px]"
+                        className="absolute left-1 right-1 bottom-1.5 h-[3px]"
                         style={{
                           backgroundColor: activeMeal.uiColor,
                           opacity: isActive ? 1 : 0.28,
@@ -838,7 +857,7 @@ export default function App() {
                 type="button"
                 onClick={handleNextMeal}
                 aria-label="Next meal"
-                className="flex items-center justify-center w-10 h-10 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="flex items-center justify-center w-11 h-11 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ color: activeMeal.uiColor, outlineColor: activeMeal.uiColor }}
               >
                 <ArrowRight className="w-5 h-5" aria-hidden="true" />

@@ -430,7 +430,7 @@ function MobileSinglePage({
                   <button
                     type="button"
                     onClick={() => onRateMeal(mealId)}
-                    className="text-[10.5px] font-bold uppercase underline underline-offset-2 text-[#4A0F12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0F12]"
+                    className="inline-flex items-center justify-end min-w-[44px] min-h-[44px] -my-2.5 text-[10.5px] font-bold uppercase underline underline-offset-2 text-[#4A0F12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0F12]"
                   >
                     Rate
                   </button>
@@ -665,7 +665,7 @@ export function MenuBookSection({
       data-day-index={currentDisplayIndex}
       data-is-turning={turning ? 'true' : 'false'}
       aria-labelledby="menu-book-heading"
-      className="relative w-full min-h-[100dvh] flex flex-col justify-between overflow-x-clip wood-table-surface pt-[60px] sm:pt-[86px] pb-4 sm:pb-10 px-3 sm:px-8 touch-pan-y select-none"
+      className="relative w-full min-h-[100dvh] flex flex-col justify-between overflow-x-clip wood-table-surface pt-[calc(60px+env(safe-area-inset-top))] sm:pt-[calc(86px+env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-10 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-8 touch-pan-y select-none"
       style={{ color: CREAM }}
     >
       {/* Subtle grain + drifting warm leaf shadows across the wooden table */}
@@ -759,7 +759,7 @@ export function MenuBookSection({
             role="switch"
             aria-checked={demoMode}
             onClick={onToggleDemo}
-            className="flex items-center gap-2 px-3 py-1.5 bg-[#FBE7C2] text-[#4A0F12] text-[11.5px] font-bold shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
+            className="flex items-center gap-2 min-h-[44px] px-3 py-2 bg-[#FBE7C2] text-[#4A0F12] text-[11.5px] font-bold shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
           >
             <span>Demo data</span>
             <span
@@ -983,20 +983,20 @@ export function MenuBookSection({
       </div>
 
       {/* Bottom centered day tabs with left & right arrow buttons (matches 07-menu-book) */}
-      <div className="relative z-20 max-w-[980px] w-full mx-auto mt-2.5 sm:mt-5 flex items-center justify-center gap-1 sm:gap-4">
+      <div className="relative z-20 max-w-[980px] w-full mx-auto mt-2 sm:mt-5 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-4">
         <button
           type="button"
           onClick={() => handleStep(-1)}
           disabled={currentDisplayIndex <= 0}
           aria-label="Previous day"
-          className="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 text-[#FBE7C2] disabled:opacity-35 hover:-translate-x-0.5 transition-transform shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="hidden sm:flex items-center justify-center w-11 h-11 text-[#FBE7C2] disabled:opacity-35 hover:-translate-x-0.5 transition-transform shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{ outlineColor: CREAM }}
         >
           <ArrowLeft className="w-5 h-5" aria-hidden="true" />
         </button>
 
         <div
-          className="flex items-center justify-center gap-2 sm:gap-5 overflow-x-auto no-scrollbar py-1"
+          className="flex items-center justify-center gap-0.5 sm:gap-5 py-0.5 min-w-0 max-w-full"
           role="tablist"
           aria-label="Choose day of week"
         >
@@ -1011,7 +1011,7 @@ export function MenuBookSection({
                 aria-selected={isActive}
                 aria-label={`${entry.day}${isToday ? ' (today)' : ''}`}
                 onClick={() => handleTurnTo(idx)}
-                className="relative py-1.5 px-1 text-[12.5px] sm:text-[15px] font-bold whitespace-nowrap transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-0.5 sm:px-1 text-[12px] sm:text-[15px] font-bold whitespace-nowrap transition-opacity shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{
                   color: CREAM,
                   opacity: isActive ? 1 : 0.72,
@@ -1021,7 +1021,7 @@ export function MenuBookSection({
                 {entry.shortDay}
                 <span
                   aria-hidden="true"
-                  className="absolute left-0 right-0 bottom-0 h-[3.5px] transition-all duration-200"
+                  className="absolute left-1 right-1 bottom-1.5 h-[3.5px] transition-all duration-200"
                   style={{
                     backgroundColor: CREAM,
                     opacity: isActive ? 1 : isToday ? 0.45 : 0.22,
@@ -1038,11 +1038,35 @@ export function MenuBookSection({
           onClick={() => handleStep(1)}
           disabled={currentDisplayIndex >= WEEKLY_MENU.length - 1}
           aria-label="Next day"
-          className="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 text-[#FBE7C2] disabled:opacity-35 hover:translate-x-0.5 transition-transform shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="hidden sm:flex items-center justify-center w-11 h-11 text-[#FBE7C2] disabled:opacity-35 hover:translate-x-0.5 transition-transform shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{ outlineColor: CREAM }}
         >
           <ArrowRight className="w-5 h-5" aria-hidden="true" />
         </button>
+
+        {/* Phone prev/next arrows cleanly below the 7 full-width 44px day tabs */}
+        <div className="flex sm:hidden items-center justify-center gap-6">
+          <button
+            type="button"
+            onClick={() => handleStep(-1)}
+            disabled={currentDisplayIndex <= 0}
+            aria-label="Previous day"
+            className="flex items-center justify-center w-11 h-11 text-[#FBE7C2] disabled:opacity-35 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{ outlineColor: CREAM }}
+          >
+            <ArrowLeft className="w-5 h-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleStep(1)}
+            disabled={currentDisplayIndex >= WEEKLY_MENU.length - 1}
+            aria-label="Next day"
+            className="flex items-center justify-center w-11 h-11 text-[#FBE7C2] disabled:opacity-35 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{ outlineColor: CREAM }}
+          >
+            <ArrowRight className="w-5 h-5" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </section>
   );

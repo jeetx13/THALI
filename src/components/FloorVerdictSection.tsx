@@ -439,7 +439,7 @@ export function FloorVerdictSection({
       )}
 
       {/* Top quiet header row: disclaimer + Demo data switch (safely below fixed navbar) */}
-      <div className="pointer-events-none absolute top-[58px] sm:top-[76px] inset-x-4 sm:inset-x-9 z-40 flex items-center justify-between gap-3">
+      <div className="pointer-events-none absolute top-[calc(58px+env(safe-area-inset-top))] sm:top-[calc(76px+env(safe-area-inset-top))] inset-x-4 sm:inset-x-9 z-40 flex items-center justify-between gap-3">
         <p
           className="text-[11px] sm:text-xs font-semibold leading-snug max-w-[30ch] sm:max-w-none"
           style={{ color: currentFloor.posterUiColor, opacity: 0.92 }}
@@ -452,7 +452,7 @@ export function FloorVerdictSection({
           role="switch"
           aria-checked={demoMode}
           onClick={onToggleDemo}
-          className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 bg-[#FBE7C2] text-[#4A0F12] text-[11px] sm:text-xs font-bold shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
+          className="pointer-events-auto flex items-center gap-2 min-h-[44px] px-3 py-2 bg-[#FBE7C2] text-[#4A0F12] text-[11px] sm:text-xs font-bold shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
         >
           <span>Demo data</span>
           <span
@@ -475,7 +475,7 @@ export function FloorVerdictSection({
         type="button"
         onClick={handleNext}
         aria-label="Tear poster to reveal next floor"
-        className="tear-tab-left-edge absolute right-0 top-[52%] sm:top-1/2 -translate-y-1/2 z-40 flex items-center justify-center w-[28px] sm:w-[40px] h-[96px] sm:h-[126px] bg-[#FBE7C2] text-[#4A0F12] shadow-[-4px_6px_16px_rgba(20,4,3,0.35)] hover:bg-[#FFF2D8] transition-transform hover:-translate-x-1 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#4A0F12]"
+        className="tear-tab-left-edge absolute right-0 top-[52%] sm:top-1/2 -translate-y-1/2 z-40 flex items-center justify-center w-[44px] h-[104px] sm:h-[126px] bg-[#FBE7C2] text-[#4A0F12] shadow-[-4px_6px_16px_rgba(20,4,3,0.35)] hover:bg-[#FFF2D8] transition-transform hover:-translate-x-1 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#4A0F12]"
       >
         <span
           className="text-[10.5px] sm:text-xs font-bold tracking-[0.04em] whitespace-nowrap"
@@ -487,7 +487,7 @@ export function FloorVerdictSection({
 
       {/* Bottom 3-zone verdict controls (matching 13-offer!) */}
       <div
-        className="absolute bottom-4 sm:bottom-6 inset-x-4 sm:inset-x-9 z-40 flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-5"
+        className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-6 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] inset-x-0 sm:inset-x-9 z-40 flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-5"
         style={{ color: currentFloor.posterUiColor }}
       >
         {/* Bottom-left: Floor name & count/status */}
@@ -520,7 +520,7 @@ export function FloorVerdictSection({
                 aria-selected={active}
                 aria-label={`View ${floor.label}`}
                 onClick={() => triggerTearTo(floor.id)}
-                className={`flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-[6px] font-display text-lg sm:text-xl leading-none border-2 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2] ${
+                className={`flex items-center justify-center w-11 h-11 rounded-[6px] font-display text-lg sm:text-xl leading-none border-2 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2] ${
                   active
                     ? 'scale-110 -rotate-3 border-[#FBE7C2] shadow-[0_4px_0_rgba(24,6,4,0.42)]'
                     : 'opacity-85 hover:opacity-100 border-[#FBE7C2]/70'

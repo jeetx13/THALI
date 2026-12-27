@@ -35,18 +35,18 @@ export function Navbar({
   const activeTicketBg = isLunchHero ? '#7D1209' : '#BF2413';
 
   return (
-    <header className="fixed top-0 inset-x-0 z-40 pointer-events-none">
+    <header className="fixed top-0 inset-x-0 z-40 pointer-events-none pt-[env(safe-area-inset-top)]">
       {/* Brushed steel hanging bar */}
       <div className="steel-rail h-[6px] w-full" aria-hidden="true" />
 
-      <div className="relative flex items-start justify-between gap-2 sm:gap-4 px-3 sm:px-7">
+      <div className="relative flex items-start justify-between gap-2 sm:gap-4 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-7">
         {/* Left: THALI brand mark */}
         <button
           type="button"
           onClick={onResetHome}
           data-nav-logo="true"
           aria-label="THALI home"
-          className={`pointer-events-auto mt-2 sm:mt-3 focus-visible:outline-2 focus-visible:outline-offset-4 transition-opacity duration-300 shrink-0 ${
+          className={`pointer-events-auto mt-0.5 sm:mt-2 min-h-[44px] min-w-[44px] flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 transition-opacity duration-300 shrink-0 ${
             hideLogo ? 'opacity-0' : 'opacity-100'
           }`}
           style={{ outlineColor: logoColor }}
@@ -134,7 +134,7 @@ export function Navbar({
             style={{ outlineColor: '#FBE7C2' }}
           >
             <span
-              className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[42px] md:h-[48px] px-3 md:px-5 pb-[6px] text-[12.5px] md:text-[14px] font-bold whitespace-nowrap transition-colors"
+              className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[44px] md:h-[48px] px-3 md:px-5 pb-[6px] text-[12.5px] md:text-[14px] font-bold whitespace-nowrap transition-colors"
               style={{
                 backgroundColor: activeSection === 'menu' ? '#BF2413' : '#FBE7C2',
                 color: activeSection === 'menu' ? '#FBE7C2' : '#4A0F12',
@@ -151,7 +151,7 @@ export function Navbar({
             style={{ outlineColor: '#FBE7C2' }}
           >
             <span
-              className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[42px] md:h-[48px] px-3 md:px-5 pb-[6px] text-[12.5px] md:text-[14px] font-bold whitespace-nowrap transition-colors"
+              className="ticket-zigzag-shape ticket-paper-texture flex items-center justify-center h-[44px] md:h-[48px] px-3 md:px-5 pb-[6px] text-[12.5px] md:text-[14px] font-bold whitespace-nowrap transition-colors"
               style={{
                 backgroundColor: activeSection === 'verdict' ? '#360A0D' : '#FBE7C2',
                 color: activeSection === 'verdict' ? '#FBE7C2' : '#4A0F12',
@@ -172,7 +172,7 @@ export function Navbar({
           aria-label="Go to rating dial"
         >
           <span
-            className="ticket-zigzag-wide ticket-paper-texture flex items-center justify-center gap-1.5 sm:gap-2 h-[42px] md:h-[48px] lg:h-[52px] min-w-[74px] md:min-w-[104px] lg:min-w-[138px] px-3 md:px-4 lg:px-6 pb-[6px] lg:pb-[7px] text-[12.5px] md:text-[14px] lg:text-[15px] font-bold tracking-[0.01em] whitespace-nowrap transition-colors duration-300"
+            className="ticket-zigzag-wide ticket-paper-texture flex items-center justify-center gap-1.5 sm:gap-2 h-[44px] md:h-[48px] lg:h-[52px] min-w-[74px] md:min-w-[104px] lg:min-w-[138px] px-3 md:px-4 lg:px-6 pb-[6px] lg:pb-[7px] text-[12.5px] md:text-[14px] lg:text-[15px] font-bold tracking-[0.01em] whitespace-nowrap transition-colors duration-300"
             style={{
               backgroundColor: activeSection === 'rate' ? '#360A0D' : '#FBE7C2',
               color: activeSection === 'rate' ? '#FBE7C2' : '#4A0F12',

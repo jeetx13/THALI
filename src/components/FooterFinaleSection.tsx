@@ -213,7 +213,7 @@ export function FooterFinaleSection({
 
       {/* Phone/tablet stacked text, links, timings, and button cleanly BELOW the uncropped 16:9 stage */}
       <div
-        className="lg:hidden relative z-20 flex flex-col gap-5 px-5 pt-5 pb-8"
+        className="lg:hidden relative z-20 flex flex-col gap-5 pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-5 pb-[max(2rem,env(safe-area-inset-bottom))]"
         style={{
           background:
             'linear-gradient(180deg, #E8CA89 0%, #F0D495 28px, #F2D696 100%)',
@@ -227,16 +227,16 @@ export function FooterFinaleSection({
 
         <nav
           aria-label="Footer navigation"
-          className="grid grid-cols-3 gap-x-3 gap-y-2 text-[13.5px] font-semibold text-[#42180B]"
+          className="grid grid-cols-3 gap-x-2 gap-y-0 text-[13.5px] font-semibold text-[#42180B]"
         >
           {FOOTER_LINK_COLUMNS.map((col, colIdx) => (
-            <div key={colIdx} className="flex flex-col items-start gap-2">
+            <div key={colIdx} className="flex flex-col items-start">
               {col.map((link) => (
                 <button
                   key={link.label}
                   type="button"
                   onClick={() => onNavigate(link.target)}
-                  className="text-left whitespace-nowrap hover:text-[#A31B0A] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0F12]"
+                  className="inline-flex items-center min-h-[44px] min-w-[44px] text-left whitespace-nowrap hover:text-[#A31B0A] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0F12]"
                 >
                   {link.label}
                 </button>
