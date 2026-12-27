@@ -12,11 +12,13 @@ import {
   classifyFirebaseError,
   computeFloorVerdict,
   computeMealSummary,
+  formatMealStartTime12h,
   getIstLastDaysBounds,
   getIstParts,
   getIstWeekBounds,
   getLatestStartedSlotToday,
   getRatingAngleDeg,
+  getRatingSubmitState,
   getWeekMealSlots,
   hasMealStartedIst,
   isDateInIstWeek,
@@ -351,4 +353,90 @@ test('floors list uses Terrace for floor-4 and includes no wing names', () => {
   for (const floor of FLOORS) {
     assert.equal('wing' in floor, false);
   }
+});
+
+test('formatMealStartTime12h formats IST start times for all three meals', () => {
+  assert.equal(formatMealStartTime12h('breakfast'), '7:30 AM');
+  assert.equal(formatMealStartTime12h('lunch'), '12:30 PM');
+  assert.equal(formatMealStartTime12h('dinner'), '7:30 PM');
+});
+
+test('getRatingSubmitState handles start of week, unstarted meals, unselected scores, and existing votes', () => {
+  assert.deepEqual(
+    getRatingSubmitState({
+      isSaving: false,
+      syncState: 'ready',
+      hasAnyStartedThisWeek: false,
+      activeSlotStarted: false,
+      activeSlotMealId: 'breakfast',
+      effectiveScore: null,
+      hasExistingVote: false,
+    }),
+    { disabled: true, label: 'Ratings open Monday at 7:30 AM' },
+  );
+
+  assert.deepEqual(
+    getRatingSubmitState({
+      isSaving: false,
+      syncState: 'ready',
+      hasAnyStartedThisWeek: true,
+      activeSlotStarted: false,
+      activeSlotMealId: 'dinner',
+      effectiveScore: 4,
+      hasExistingVote: false,
+    }),
+    { disabled: true, label: 'Opens at 7:30 PM' },
+  );
+
+  assert.deepEqual(
+    getRatingSubmitState({
+      isSaving: false,
+      syncState: 'ready',
+      hasAnyStartedThisWeek: true,
+      activeSlotStarted: true,
+      activeSlotMealId: 'lunch',
+      effectiveScore: null,
+      hasExistingVote: false,
+    }),
+    { disabled: true, label: 'Pick a score' },
+  );
+
+  assert.deepEqual(
+    getRatingSubmitState({
+      isSaving: false,
+      syncState: 'ready',
+      hasAnyStartedThisWeek: true,
+      activeSlotStarted: true,
+      activeSlotMealId: 'lunch',
+      effectiveScore: 4,
+      hasExistingVote: false,
+    }),
+    { disabled: false, label: 'Stamp rating' },
+  );
+
+  assert.deepEqual(
+    getRatingSubmitState({
+      isSaving: false,
+      syncState: 'ready',
+      hasAnyStartedThisWeek: true,
+      activeSlotStarted: true,
+      activeSlotMealId: 'lunch',
+      effectiveScore: 3,
+      hasExistingVote: true,
+    }),
+    { disabled: false, label: 'Replace rating' },
+  );
+
+  assert.deepEqual(
+    getRatingSubmitState({
+      isSaving: false,
+      syncState: 'error',
+      hasAnyStartedThisWeek: true,
+      activeSlotStarted: true,
+      activeSlotMealId: 'lunch',
+      effectiveScore: 3,
+      hasExistingVote: true,
+    }),
+    { disabled: true, label: 'Ratings unavailable' },
+  );
 });

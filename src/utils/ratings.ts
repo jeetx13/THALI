@@ -547,3 +547,61 @@ export function getRatingAngleDeg(score: number): number {
   const clamped = Math.max(0, Math.min(5, score));
   return -112 + (clamped / 5) * 224;
 }
+
+/**
+ * Formats a meal's IST start time in 12-hour form (e.g. "7:30 AM", "12:30 PM", "7:30 PM").
+ */
+export function formatMealStartTime12h(mealId: MealId): string {
+  const meal = MEALS[mealId];
+  const suffix = meal.startHourIst >= 12 ? 'PM' : 'AM';
+  const hour12 = meal.startHourIst % 12 || 12;
+  const mins = String(meal.startMinuteIst).padStart(2, '0');
+  return `${hour12}:${mins} ${suffix}`;
+}
+
+export interface RatingSubmitStateInput {
+  isSaving: boolean;
+  syncState: RatingsSyncState;
+  hasAnyStartedThisWeek: boolean;
+  activeSlotStarted: boolean;
+  activeSlotMealId: MealId;
+  effectiveScore: number | null;
+  hasExistingVote: boolean;
+}
+
+export interface RatingSubmitState {
+  disabled: boolean;
+  label: string;
+}
+
+/**
+ * Derives the Rating Dial submit button disabled state and label cleanly.
+ */
+export function getRatingSubmitState(input: RatingSubmitStateInput): RatingSubmitState {
+  if (input.isSaving) {
+    return { disabled: true, label: 'Saving…' };
+  }
+  if (input.syncState === 'offline') {
+    return { disabled: true, label: 'Offline — cannot save' };
+  }
+  if (input.syncState === 'error') {
+    return { disabled: true, label: 'Ratings unavailable' };
+  }
+  if (!input.hasAnyStartedThisWeek) {
+    return { disabled: true, label: 'Ratings open Monday at 7:30 AM' };
+  }
+  if (!input.activeSlotStarted) {
+    return {
+      disabled: true,
+      label: `Opens at ${formatMealStartTime12h(input.activeSlotMealId)}`,
+    };
+  }
+  if (input.effectiveScore === null && !input.hasExistingVote) {
+    return { disabled: true, label: 'Pick a score' };
+  }
+  const label = input.hasExistingVote ? 'Replace rating' : 'Stamp rating';
+  if (input.syncState === 'loading') {
+    return { disabled: true, label };
+  }
+  return { disabled: false, label };
+}

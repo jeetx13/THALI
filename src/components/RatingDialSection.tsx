@@ -17,6 +17,7 @@ import {
   getLatestStartedSlot,
   getLatestStartedSlotToday,
   getRatingAngleDeg,
+  getRatingSubmitState,
   getWeekMealSlots,
   makeVoteKey,
   RATINGS_WINDOW_LABEL,
@@ -105,7 +106,7 @@ export function RatingDialSection({
   const [selectedFloorId, setSelectedFloorId] = useState<string>(preferredFloorId || FLOORS[1].id);
   const [selectedDateIso, setSelectedDateIso] = useState<string>(initialSlot.dateIso);
   const [selectedMealId, setSelectedMealId] = useState<MealId>(initialSlot.mealId);
-  const [score, setScore] = useState<number>(4);
+  const [score, setScore] = useState<number | null>(null);
   const [formError, setFormError] = useState<string>('');
   const [confirmation, setConfirmation] = useState<StampedConfirmation | null>(null);
 
@@ -141,6 +142,8 @@ export function RatingDialSection({
     if (startedMatch) {
       setSelectedDateIso(startedMatch.dateIso);
       setSelectedMealId(startedMatch.mealId);
+      setScore(null);
+      setFormError('');
     }
   }, [rateRequestKey, preferredMealId, weekSlots]);
 
@@ -157,10 +160,39 @@ export function RatingDialSection({
     [daySlots, selectedMealId],
   );
 
+  const hasAnyStartedThisWeek = useMemo(
+    () => weekSlots.some((s) => s.started),
+    [weekSlots],
+  );
+
   const existingVote = useMemo(() => {
     if (!activeSlot) return null;
     return myVotes[makeVoteKey(activeSlot.dateIso, activeSlot.mealId)] ?? null;
   }, [myVotes, activeSlot]);
+
+  const effectiveScore = score ?? existingVote?.score ?? null;
+
+  const submitState = useMemo(
+    () =>
+      getRatingSubmitState({
+        isSaving,
+        syncState,
+        hasAnyStartedThisWeek,
+        activeSlotStarted: Boolean(activeSlot?.started),
+        activeSlotMealId: activeSlot?.mealId ?? selectedMealId,
+        effectiveScore,
+        hasExistingVote: Boolean(existingVote),
+      }),
+    [
+      isSaving,
+      syncState,
+      hasAnyStartedThisWeek,
+      activeSlot,
+      selectedMealId,
+      effectiveScore,
+      existingVote,
+    ],
+  );
 
   const selectedMealConfig = MEALS[activeSlot?.mealId ?? selectedMealId];
   const selectedFloor = FLOORS.find((f) => f.id === selectedFloorId) ?? FLOORS[0];
@@ -168,7 +200,7 @@ export function RatingDialSection({
   // Swing the analog kitchen scale needle with overshoot
   useEffect(() => {
     if (!needleRef.current || confirmation) return;
-    const angle = getRatingAngleDeg(score);
+    const angle = getRatingAngleDeg(effectiveScore ?? 0);
     if (reducedMotion) {
       gsap.set(needleRef.current, { rotation: angle, svgOrigin: '140 140' });
       return;
@@ -182,7 +214,7 @@ export function RatingDialSection({
     return () => {
       tween.kill();
     };
-  }, [score, confirmation, reducedMotion]);
+  }, [effectiveScore, confirmation, reducedMotion]);
 
   // Slight thali pan bounce when score or meal changes
   useEffect(() => {
@@ -196,7 +228,7 @@ export function RatingDialSection({
     return () => {
       tl.kill();
     };
-  }, [score, selectedMealId, selectedDateIso, confirmation, reducedMotion]);
+  }, [effectiveScore, selectedMealId, selectedDateIso, confirmation, reducedMotion]);
 
   // Heavy rubber stamp slam + slip reveal on Section B
   useEffect(() => {
@@ -229,12 +261,18 @@ export function RatingDialSection({
     if (slotsForDay.length > 0 && !slotsForDay.some((s) => s.mealId === selectedMealId)) {
       setSelectedMealId(slotsForDay[slotsForDay.length - 1].mealId);
     }
+    setScore(null);
     setFormError('');
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (isSaving || syncState === 'loading' || syncState === 'offline' || syncState === 'error') {
+    if (submitState.disabled) {
+      return;
+    }
+
+    if (effectiveScore === null) {
+      setFormError('Pick a score from 1 to 5.');
       return;
     }
 
@@ -242,7 +280,7 @@ export function RatingDialSection({
       dateIso: activeSlot.dateIso,
       mealId: activeSlot.mealId,
       floorId: selectedFloorId,
-      score,
+      score: effectiveScore,
     };
     const check = validateRatingDraft(draft, now);
     if (!check.ok) {
@@ -468,7 +506,11 @@ export function RatingDialSection({
               <div className="mt-5 flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setConfirmation(null)}
+                  onClick={() => {
+                    setConfirmation(null);
+                    setScore(null);
+                    setFormError('');
+                  }}
                   className="inline-flex items-center gap-2 px-5 py-3 bg-[#BF2413] text-[#FBE7C2] font-bold text-sm shadow-[0_4px_0_#32090B] hover:bg-[#A31B0E] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0F12]"
                 >
                   <RotateCcw className="w-4 h-4" aria-hidden="true" />
@@ -619,6 +661,7 @@ export function RatingDialSection({
                       disabled={!slot.started}
                       onClick={() => {
                         setSelectedMealId(slot.mealId);
+                        setScore(null);
                         setFormError('');
                       }}
                       className={`relative py-2.5 px-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2] ${
@@ -712,7 +755,11 @@ export function RatingDialSection({
                 viewBox="0 0 280 250"
                 className="w-full h-auto max-w-[300px] overflow-visible"
                 role="img"
-                aria-label={`Analog scale needle pointing to ${score} out of 5`}
+                aria-label={
+                  effectiveScore === null
+                    ? 'Analog scale needle resting at 0, no score selected'
+                    : `Analog scale needle pointing to ${effectiveScore} out of 5`
+                }
               >
                 {/* Ground shadow */}
                 <ellipse cx="140" cy="240" rx="124" ry="11" fill="rgba(7, 26, 18, 0.48)" />
@@ -810,7 +857,7 @@ export function RatingDialSection({
           <div className="space-y-4">
             <div>
               <div className="font-display text-[clamp(3.6rem,6vw,5rem)] leading-[0.85] tabular-nums text-[#FBE7C2]">
-                {score} / 5
+                {effectiveScore ?? '–'} / 5
               </div>
               <p className="mt-2 text-[14.5px] font-medium text-[#FBE7C2]/90">
                 <strong className="font-bold text-[#FBE7C2]">
@@ -827,12 +874,15 @@ export function RatingDialSection({
               </legend>
               <div className="grid grid-cols-5 gap-2">
                 {[1, 2, 3, 4, 5].map((value) => {
-                  const active = value === score;
+                  const active = value === effectiveScore;
                   return (
                     <button
                       key={value}
                       type="button"
-                      onClick={() => setScore(value)}
+                      onClick={() => {
+                        setScore(value);
+                        setFormError('');
+                      }}
                       aria-label={`Score ${value} out of 5`}
                       className={`py-3 font-display text-2xl leading-none transition-transform active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2] ${
                         active
@@ -858,20 +908,10 @@ export function RatingDialSection({
 
             <button
               type="submit"
-              disabled={
-                isSaving || syncState === 'loading' || syncState === 'offline' || syncState === 'error'
-              }
+              disabled={submitState.disabled}
               className="thali-cta-btn w-full py-4 px-7 rounded-[8px] font-display text-2xl tracking-[0.02em] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
             >
-              {isSaving
-                ? 'Saving…'
-                : syncState === 'offline'
-                  ? 'Offline — cannot save'
-                  : syncState === 'error'
-                    ? 'Ratings unavailable'
-                    : existingVote
-                      ? 'Replace rating'
-                      : 'Stamp rating'}
+              {submitState.label}
             </button>
 
             <p className="text-xs md:text-[13px] text-[#FBE7C2]/88">
