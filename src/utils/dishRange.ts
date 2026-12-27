@@ -8,8 +8,10 @@ import {
 export interface DishPhotoRef {
   src: string;
   alt: string;
-  clipPath: string;
+  clipPath?: string;
   kind: 'plate' | 'bowl' | 'glass';
+  /** True only for the 11 original cut-outs that have wide transparent padding and a corner mark. */
+  padded?: boolean;
 }
 
 export interface RangeCardPalette {
@@ -84,75 +86,344 @@ export const RANGE_TAB_THEMES: Record<MealId, RangeTabTheme> = {
   },
 };
 
-/** Exact verified existing WebP copies in /public/food/opt/ — only the 11 allowed dishes show photos */
+/** Exact verified existing WebP files in /public/food/opt/ covering every dish in WEEKLY_MENU */
 const DISH_PHOTO_MAP: Record<string, DishPhotoRef> = {
+  // Original 11 mappings (kept intact; padded=true preserves corner clip & padding compensation)
   poha: {
     src: '/food/opt/poha-plate.webp',
     alt: 'Yellow poha topped with peanuts, sev, and coriander on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
     kind: 'plate',
+    padded: true,
   },
   idli: {
     src: '/food/opt/idli-sambar-chutney.webp',
     alt: 'Steamed idlis with sambar and coconut chutney on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
     kind: 'plate',
+    padded: true,
   },
   upma: {
     src: '/food/opt/upma-chutney-plate.webp',
     alt: 'Semolina upma with cashews and red chutney on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
     kind: 'plate',
+    padded: true,
   },
   dosa: {
     src: '/food/opt/masala-dosa-plate.webp',
     alt: 'Golden masala dosa with sambar and coconut chutney on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
     kind: 'plate',
+    padded: true,
   },
   omelette: {
     src: '/food/opt/omelette-bread-plate.webp',
     alt: 'Folded masala omelette with butter and jam toast on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
     kind: 'plate',
+    padded: true,
   },
   'aloo paratha': {
     src: '/food/opt/stuffed-paratha-plate.webp',
     alt: 'Two stuffed parathas with curd and mixed pickle on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
     kind: 'plate',
+    padded: true,
   },
   'chole bhature': {
     src: '/food/opt/chole-bhature-plate.webp',
     alt: 'Chole bhature with onions, green chili, lemon, and pickle on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
     kind: 'plate',
+    padded: true,
   },
   'yellow dal': {
     src: '/food/opt/dal-tadka-bowl.webp',
     alt: 'Yellow dal tadka garnished with coriander in a steel katori',
     clipPath: 'inset(26% 24% 26% 24%)',
     kind: 'bowl',
+    padded: true,
   },
   'mix veg': {
     src: '/food/opt/mixed-veg-sabzi-bowl.webp',
     alt: 'Mixed vegetable sabzi in a steel katori',
     clipPath: 'inset(26% 24% 26% 24%)',
     kind: 'bowl',
+    padded: true,
   },
   chaas: {
     src: '/food/opt/masala-chaas-glass.webp',
     alt: 'Chilled spiced buttermilk in a steel tumbler',
     clipPath: 'inset(14% 30% 28% 30%)',
     kind: 'glass',
+    padded: true,
   },
   'special thali': {
     src: '/food/opt/indian-veg-thali.webp',
     alt: 'Special Indian vegetarian thali on a divided steel plate',
     clipPath: PLATE_CORNER_CLIP,
     kind: 'plate',
+    padded: true,
+  },
+
+  // Shared mappings requested explicitly
+  dal: {
+    src: '/food/opt/dal-tadka-bowl.webp',
+    alt: 'Yellow dal garnished with coriander in a steel katori',
+    clipPath: 'inset(26% 24% 26% 24%)',
+    kind: 'bowl',
+    padded: true,
+  },
+  'dal fry': {
+    src: '/food/opt/dal-tadka-bowl.webp',
+    alt: 'Dal fry garnished with coriander in a steel katori',
+    clipPath: 'inset(26% 24% 26% 24%)',
+    kind: 'bowl',
+    padded: true,
+  },
+  'steamed rice': {
+    src: '/food/opt/rice.webp',
+    alt: 'Steamed white rice in a steel katori',
+    kind: 'bowl',
+  },
+  'tea/coffee': {
+    src: '/food/opt/tea.webp',
+    alt: 'Hot tea in a steel cup and saucer',
+    kind: 'glass',
+  },
+  paneer: {
+    src: '/food/opt/paneer-butter-masala.webp',
+    alt: 'Paneer curry in a steel katori',
+    kind: 'bowl',
+  },
+  chole: {
+    src: '/food/opt/chana-masala.webp',
+    alt: 'Spiced chickpea curry in a steel katori',
+    kind: 'bowl',
+  },
+  chutney: {
+    src: '/food/opt/coconut-chutney.webp',
+    alt: 'Fresh coconut chutney in a steel katori',
+    kind: 'bowl',
+  },
+  sweet: {
+    src: '/food/opt/gulab-jamun.webp',
+    alt: 'Gulab jamun sweet in a steel katori',
+    kind: 'bowl',
+  },
+  'aloo fry': {
+    src: '/food/opt/aloo-jeera.webp',
+    alt: 'Spiced fried potatoes in a steel katori',
+    kind: 'bowl',
+  },
+
+  // New dish-specific WebP files (tightly cropped, no clipPath or zoom needed)
+  'aloo gobhi': {
+    src: '/food/opt/aloo-gobhi.webp',
+    alt: 'Aloo gobhi in a steel katori',
+    kind: 'bowl',
+  },
+  'aloo jeera': {
+    src: '/food/opt/aloo-jeera.webp',
+    alt: 'Aloo jeera in a steel katori',
+    kind: 'bowl',
+  },
+  'aloo matar': {
+    src: '/food/opt/aloo-matar.webp',
+    alt: 'Aloo matar in a steel katori',
+    kind: 'bowl',
+  },
+  banana: {
+    src: '/food/opt/banana.webp',
+    alt: 'Fresh ripe bananas on a steel plate',
+    kind: 'plate',
+  },
+  'bhindi fry': {
+    src: '/food/opt/bhindi-fry.webp',
+    alt: 'Bhindi fry in a steel katori',
+    kind: 'bowl',
+  },
+  'boiled egg/sprouts': {
+    src: '/food/opt/boiled-egg-sprouts.webp',
+    alt: 'Boiled eggs and sprouts on a steel plate',
+    kind: 'plate',
+  },
+  'boondi raita': {
+    src: '/food/opt/boondi-raita.webp',
+    alt: 'Boondi raita in a steel katori',
+    kind: 'bowl',
+  },
+  'bread butter/jam': {
+    src: '/food/opt/bread-butter-jam.webp',
+    alt: 'Bread with butter and jam on a steel plate',
+    kind: 'plate',
+  },
+  'cabbage sabzi': {
+    src: '/food/opt/cabbage-sabzi.webp',
+    alt: 'Cabbage sabzi in a steel katori',
+    kind: 'bowl',
+  },
+  'chana masala': {
+    src: '/food/opt/chana-masala.webp',
+    alt: 'Chana masala in a steel katori',
+    kind: 'bowl',
+  },
+  'coconut chutney': {
+    src: '/food/opt/coconut-chutney.webp',
+    alt: 'Coconut chutney in a steel katori',
+    kind: 'bowl',
+  },
+  coffee: {
+    src: '/food/opt/coffee.webp',
+    alt: 'Hot coffee in a steel cup and saucer',
+    kind: 'glass',
+  },
+  curd: {
+    src: '/food/opt/curd.webp',
+    alt: 'Fresh curd in a steel katori',
+    kind: 'bowl',
+  },
+  'dal makhani': {
+    src: '/food/opt/dal-makhani.webp',
+    alt: 'Dal makhani with cream in a steel katori',
+    kind: 'bowl',
+  },
+  'gulab jamun': {
+    src: '/food/opt/gulab-jamun.webp',
+    alt: 'Gulab jamun in syrup in a steel katori',
+    kind: 'bowl',
+  },
+  'ice cream': {
+    src: '/food/opt/ice-cream.webp',
+    alt: 'Ice cream scoop in a steel bowl',
+    kind: 'bowl',
+  },
+  'jeera rice': {
+    src: '/food/opt/jeera-rice.webp',
+    alt: 'Jeera rice in a steel katori',
+    kind: 'bowl',
+  },
+  kadhi: {
+    src: '/food/opt/kadhi.webp',
+    alt: 'Yellow kadhi in a steel katori',
+    kind: 'bowl',
+  },
+  'kadhi pakora': {
+    src: '/food/opt/kadhi-pakora.webp',
+    alt: 'Kadhi pakora in a steel katori',
+    kind: 'bowl',
+  },
+  kheer: {
+    src: '/food/opt/kheer.webp',
+    alt: 'Rice kheer in a steel katori',
+    kind: 'bowl',
+  },
+  khichdi: {
+    src: '/food/opt/khichdi.webp',
+    alt: 'Comforting khichdi in a steel katori',
+    kind: 'bowl',
+  },
+  lassi: {
+    src: '/food/opt/lassi.webp',
+    alt: 'Sweet lassi garnished with pistachio in a steel glass',
+    kind: 'glass',
+  },
+  'paneer butter masala': {
+    src: '/food/opt/paneer-butter-masala.webp',
+    alt: 'Paneer butter masala in a steel katori',
+    kind: 'bowl',
+  },
+  papad: {
+    src: '/food/opt/papad.webp',
+    alt: 'Crisp roasted papad on a steel plate',
+    kind: 'plate',
+  },
+  'pav bhaji': {
+    src: '/food/opt/pav-bhaji.webp',
+    alt: 'Pav bhaji with buttered pav on a steel plate',
+    kind: 'plate',
+  },
+  pickle: {
+    src: '/food/opt/pickle.webp',
+    alt: 'Indian mixed pickle in a steel katori',
+    kind: 'bowl',
+  },
+  pulao: {
+    src: '/food/opt/pulao.webp',
+    alt: 'Vegetable pulao in a steel katori',
+    kind: 'bowl',
+  },
+  puri: {
+    src: '/food/opt/puri.webp',
+    alt: 'Puffed golden puris on a steel plate',
+    kind: 'plate',
+  },
+  raita: {
+    src: '/food/opt/raita.webp',
+    alt: 'Chilled raita in a steel katori',
+    kind: 'bowl',
+  },
+  rajma: {
+    src: '/food/opt/rajma.webp',
+    alt: 'Rajma curry in a steel katori',
+    kind: 'bowl',
+  },
+  rice: {
+    src: '/food/opt/rice.webp',
+    alt: 'Steamed white rice in a steel katori',
+    kind: 'bowl',
+  },
+  roti: {
+    src: '/food/opt/roti.webp',
+    alt: 'Warm rotis on a steel plate',
+    kind: 'plate',
+  },
+  salad: {
+    src: '/food/opt/salad.webp',
+    alt: 'Fresh sliced salad on a steel plate',
+    kind: 'plate',
+  },
+  salan: {
+    src: '/food/opt/salan.webp',
+    alt: 'Mirchi ka salan in a steel katori',
+    kind: 'bowl',
+  },
+  sambar: {
+    src: '/food/opt/sambar.webp',
+    alt: 'Hot sambar in a steel katori',
+    kind: 'bowl',
+  },
+  'sambar rice': {
+    src: '/food/opt/sambar-rice.webp',
+    alt: 'Sambar rice in a steel katori',
+    kind: 'bowl',
+  },
+  sev: {
+    src: '/food/opt/sev.webp',
+    alt: 'Crisp sev in a steel katori',
+    kind: 'bowl',
+  },
+  tea: {
+    src: '/food/opt/tea.webp',
+    alt: 'Hot tea in a steel cup and saucer',
+    kind: 'glass',
+  },
+  'veg biryani': {
+    src: '/food/opt/veg-biryani.webp',
+    alt: 'Vegetable biryani in a steel katori',
+    kind: 'bowl',
+  },
+  'veg kofta': {
+    src: '/food/opt/veg-kofta.webp',
+    alt: 'Veg kofta curry in a steel katori',
+    kind: 'bowl',
   },
 };
+
+export function getDishPhotoRef(dishName: string): DishPhotoRef | null {
+  return DISH_PHOTO_MAP[dishName.trim().toLowerCase()] ?? null;
+}
 
 const PALETTES: Record<MealId, RangeCardPalette[]> = {
   breakfast: [
@@ -361,7 +632,8 @@ export function getUniqueDishesForMeal(mealId: MealId): UniqueMealDish[] {
     photo: DISH_PHOTO_MAP[key] ?? null,
   }));
 
-  // Keep photo dishes first (stable by day count desc, then first appearance)
+  // Keep photo dishes first (stable by day count desc, then first appearance).
+  // Shared photos are intentionally allowed across distinct dishes.
   entries.sort((a, b) => {
     const aHas = a.photo ? 1 : 0;
     const bHas = b.photo ? 1 : 0;
@@ -370,28 +642,8 @@ export function getUniqueDishesForMeal(mealId: MealId): UniqueMealDish[] {
     return a.firstIdx - b.firstIdx;
   });
 
-  // Never show the exact same PNG file twice within a single meal tab.
-  const usedSrcs = new Set<string>();
-  const deduped = entries.map((entry) => {
-    if (!entry.photo) return entry;
-    if (usedSrcs.has(entry.photo.src)) {
-      return { ...entry, photo: null };
-    }
-    usedSrcs.add(entry.photo.src);
-    return entry;
-  });
-
-  // Re-sort so unique photo cards stay ahead of typographic cards while keeping frequency order
-  deduped.sort((a, b) => {
-    const aHas = a.photo ? 1 : 0;
-    const bHas = b.photo ? 1 : 0;
-    if (aHas !== bHas) return bHas - aHas;
-    if (a.days.length !== b.days.length) return b.days.length - a.days.length;
-    return a.firstIdx - b.firstIdx;
-  });
-
   const mealPalettes = PALETTES[mealId];
-  return deduped.map((entry, idx) => ({
+  return entries.map((entry, idx) => ({
     key: entry.key,
     name: entry.name,
     days: entry.days,

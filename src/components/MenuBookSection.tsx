@@ -229,14 +229,16 @@ function RightSpreadPage({
                     decoding="async"
                     referrerPolicy="no-referrer"
                     draggable={false}
-                    className={`w-full h-auto pointer-events-none select-none ${
-                      thumb.src.includes('-bowl.')
-                        ? 'scale-[1.75]'
-                        : thumb.src.includes('-glass.')
-                          ? 'scale-[1.45]'
-                          : ''
+                    className={`w-full h-full object-contain pointer-events-none select-none ${
+                      thumb.padded
+                        ? thumb.src.includes('-bowl.')
+                          ? 'scale-[1.75]'
+                          : thumb.src.includes('-glass.')
+                            ? 'scale-[1.45]'
+                            : ''
+                        : ''
                     }`}
-                    style={{ clipPath: thumb.clipPath }}
+                    style={thumb.clipPath ? { clipPath: thumb.clipPath } : undefined}
                   />
                 </div>
               )}
@@ -411,14 +413,16 @@ function MobileSinglePage({
                     decoding="async"
                     referrerPolicy="no-referrer"
                     draggable={false}
-                    className={`w-full h-auto pointer-events-none select-none ${
-                      thumb.src.includes('-bowl.')
-                        ? 'scale-[1.75]'
-                        : thumb.src.includes('-glass.')
-                          ? 'scale-[1.45]'
-                          : ''
+                    className={`w-full h-full object-contain pointer-events-none select-none ${
+                      thumb.padded
+                        ? thumb.src.includes('-bowl.')
+                          ? 'scale-[1.75]'
+                          : thumb.src.includes('-glass.')
+                            ? 'scale-[1.45]'
+                            : ''
+                        : ''
                     }`}
-                    style={{ clipPath: thumb.clipPath }}
+                    style={thumb.clipPath ? { clipPath: thumb.clipPath } : undefined}
                   />
                 </div>
               )}

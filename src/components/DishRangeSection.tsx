@@ -435,9 +435,9 @@ function MobileCompactDishCard({
         </span>
       </div>
 
-      {/* Optional compact dish photo */}
+      {/* Optional compact dish photo (whole image, object-contain, no cropping of bowls) */}
       {photo && (
-        <div className="flex-1 min-h-0 w-full flex items-center justify-center my-1 overflow-hidden">
+        <div className="flex-1 min-h-0 w-full flex items-center justify-center my-1 overflow-visible">
           {isVegThali ? (
             <div className="relative h-full max-h-[68px] aspect-[4/3]">
               <img
@@ -447,7 +447,7 @@ function MobileCompactDishCard({
                 decoding="async"
                 referrerPolicy="no-referrer"
                 draggable={false}
-                className="block w-full h-full object-fill select-none pointer-events-none"
+                className="block w-full h-full object-contain select-none pointer-events-none"
               />
               <span
                 className="absolute z-10 inline-flex items-center justify-center rounded-full bg-[#FBE7C2] text-[#4A0F12] border border-[#4A0F12]/25 font-sans font-bold leading-none whitespace-nowrap"
@@ -470,14 +470,16 @@ function MobileCompactDishCard({
               decoding="async"
               referrerPolicy="no-referrer"
               draggable={false}
-              className={`block max-h-[66px] w-auto h-full object-contain select-none pointer-events-none ${
-                photo.kind === 'bowl'
-                  ? 'scale-[1.7]'
-                  : photo.kind === 'glass'
-                    ? 'scale-[1.5]'
-                    : 'scale-[1.15]'
+              className={`block max-h-[66px] w-full h-full object-contain select-none pointer-events-none ${
+                photo.padded
+                  ? photo.kind === 'bowl'
+                    ? 'scale-[1.7]'
+                    : photo.kind === 'glass'
+                      ? 'scale-[1.5]'
+                      : 'scale-[1.15]'
+                  : ''
               }`}
-              style={{ clipPath: photo.clipPath }}
+              style={photo.clipPath ? { clipPath: photo.clipPath } : undefined}
             />
           )}
         </div>
@@ -674,8 +676,8 @@ function BentoDishCard({
               decoding="async"
               referrerPolicy="no-referrer"
               draggable={false}
-              className={`block w-full h-full max-h-[260px] object-contain select-none pointer-events-none ${getPhotoScaleClass(photo.kind, 'wide')}`}
-              style={{ clipPath: photo.clipPath }}
+              className={`block w-full h-full max-h-[260px] object-contain select-none pointer-events-none ${getPhotoScaleClass(photo, 'wide')}`}
+              style={photo.clipPath ? { clipPath: photo.clipPath } : undefined}
             />
           </div>
           <button
@@ -722,8 +724,8 @@ function BentoDishCard({
             decoding="async"
             referrerPolicy="no-referrer"
             draggable={false}
-            className={`block w-full h-full max-h-[360px] object-contain select-none pointer-events-none ${getPhotoScaleClass(photo.kind, 'tall')}`}
-            style={{ clipPath: photo.clipPath }}
+            className={`block w-full h-full max-h-[360px] object-contain select-none pointer-events-none ${getPhotoScaleClass(photo, 'tall')}`}
+            style={photo.clipPath ? { clipPath: photo.clipPath } : undefined}
           />
         </div>
 
@@ -782,7 +784,7 @@ function BentoDishCard({
       >
         {isVegThali ? (
           <div
-            className={`relative h-full max-h-[175px] max-w-full aspect-[4/3] ${getPhotoScaleClass(photo.kind, 'compact')}`}
+            className={`relative h-full max-h-[175px] max-w-full aspect-[4/3] ${getPhotoScaleClass(photo, 'compact')}`}
           >
             <img
               src={photo.src}
@@ -791,7 +793,7 @@ function BentoDishCard({
               decoding="async"
               referrerPolicy="no-referrer"
               draggable={false}
-              className="block w-full h-full object-fill select-none pointer-events-none"
+              className="block w-full h-full object-contain select-none pointer-events-none"
               style={{ filter: 'drop-shadow(0 12px 14px rgba(24,8,4,0.28))' }}
             />
             <span
@@ -818,8 +820,8 @@ function BentoDishCard({
             decoding="async"
             referrerPolicy="no-referrer"
             draggable={false}
-            className={`block w-full h-full max-h-[175px] object-contain select-none pointer-events-none ${getPhotoScaleClass(photo.kind, 'compact')}`}
-            style={{ clipPath: photo.clipPath }}
+            className={`block w-full h-full max-h-[175px] object-contain select-none pointer-events-none ${getPhotoScaleClass(photo, 'compact')}`}
+            style={photo.clipPath ? { clipPath: photo.clipPath } : undefined}
           />
         )}
       </div>
@@ -855,14 +857,16 @@ function BentoDishCard({
 }
 
 function getPhotoScaleClass(
-  kind: 'plate' | 'bowl' | 'glass',
+  photo: { kind: 'plate' | 'bowl' | 'glass'; padded?: boolean },
   layout: 'tall' | 'wide' | 'compact',
 ): string {
-  // Compensate outer transparent margin on katori bowls & chaas glass cut-outs
-  if (kind === 'bowl') {
+  // Only compensate excess transparent borders on the 11 original cut-outs.
+  // Tightly-cropped new WebP photos always render at native scale with object-contain.
+  if (!photo.padded) return '';
+  if (photo.kind === 'bowl') {
     return layout === 'tall' ? 'scale-[1.9]' : layout === 'wide' ? 'scale-[1.68]' : 'scale-[1.72]';
   }
-  if (kind === 'glass') {
+  if (photo.kind === 'glass') {
     return layout === 'tall' ? 'scale-[1.68]' : layout === 'wide' ? 'scale-[1.58]' : 'scale-[1.58] translate-y-[6%]';
   }
   return layout === 'tall' ? 'scale-[1.24]' : layout === 'wide' ? 'scale-[1.15]' : 'scale-[1.22]';

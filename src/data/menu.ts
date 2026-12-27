@@ -658,7 +658,9 @@ export const SAMPLE_RATINGS: RatingRecord[] = buildSampleRatings();
 export interface DayBookFoodRef {
   src: string;
   alt: string;
-  clipPath: string;
+  clipPath?: string;
+  /** True only for the 11 original cut-outs that carry extra transparent padding and corner marks. */
+  padded?: boolean;
 }
 
 export interface DayBookTheme {
@@ -679,56 +681,107 @@ const FOOD_REFS = {
     src: '/food/opt/poha-plate.webp',
     alt: 'Poha with peanuts and sev on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
+    padded: true,
   },
   idli: {
     src: '/food/opt/idli-sambar-chutney.webp',
     alt: 'Steamed idlis with sambar and coconut chutney on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
+    padded: true,
   },
   upma: {
     src: '/food/opt/upma-chutney-plate.webp',
     alt: 'Upma with cashews and red chutney on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
+    padded: true,
   },
   omelette: {
     src: '/food/opt/omelette-bread-plate.webp',
     alt: 'Masala omelette with butter and jam toast on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
+    padded: true,
   },
   dosa: {
     src: '/food/opt/masala-dosa-plate.webp',
     alt: 'Golden masala dosa with sambar and chutney on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
+    padded: true,
   },
   chole: {
     src: '/food/opt/chole-bhature-plate.webp',
     alt: 'Chole bhature with onion and pickle on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
+    padded: true,
   },
   paratha: {
     src: '/food/opt/stuffed-paratha-plate.webp',
     alt: 'Stuffed parathas with curd and pickle on a steel plate',
     clipPath: PLATE_CORNER_CLIP,
+    padded: true,
   },
   thali: {
     src: '/food/opt/indian-veg-thali.webp',
     alt: 'Full Indian vegetarian thali on a divided steel plate',
     clipPath: PLATE_CORNER_CLIP,
+    padded: true,
   },
   dal: {
     src: '/food/opt/dal-tadka-bowl.webp',
     alt: 'Yellow dal tadka in a steel katori',
     clipPath: 'inset(26% 24% 26% 24%)',
+    padded: true,
   },
   sabzi: {
     src: '/food/opt/mixed-veg-sabzi-bowl.webp',
     alt: 'Mixed vegetable sabzi in a steel katori',
     clipPath: 'inset(26% 24% 26% 24%)',
+    padded: true,
   },
   chaas: {
     src: '/food/opt/masala-chaas-glass.webp',
     alt: 'Chilled spiced buttermilk in a steel tumbler',
     clipPath: 'inset(14% 30% 28% 30%)',
+    padded: true,
+  },
+  paneerButterMasala: {
+    src: '/food/opt/paneer-butter-masala.webp',
+    alt: 'Paneer butter masala in a steel katori',
+  },
+  rajma: {
+    src: '/food/opt/rajma.webp',
+    alt: 'Rajma curry in a steel katori',
+  },
+  chanaMasala: {
+    src: '/food/opt/chana-masala.webp',
+    alt: 'Chana masala in a steel katori',
+  },
+  kadhiPakora: {
+    src: '/food/opt/kadhi-pakora.webp',
+    alt: 'Kadhi pakora in a steel katori',
+  },
+  vegKofta: {
+    src: '/food/opt/veg-kofta.webp',
+    alt: 'Veg kofta curry in a steel katori',
+  },
+  dalMakhani: {
+    src: '/food/opt/dal-makhani.webp',
+    alt: 'Dal makhani with cream in a steel katori',
+  },
+  vegBiryani: {
+    src: '/food/opt/veg-biryani.webp',
+    alt: 'Vegetable biryani in a steel katori',
+  },
+  sambarRice: {
+    src: '/food/opt/sambar-rice.webp',
+    alt: 'Sambar rice in a steel katori',
+  },
+  pavBhaji: {
+    src: '/food/opt/pav-bhaji.webp',
+    alt: 'Pav bhaji with buttered pav on a steel plate',
+  },
+  khichdi: {
+    src: '/food/opt/khichdi.webp',
+    alt: 'Khichdi in a steel katori',
   },
 } as const;
 
@@ -743,7 +796,11 @@ export const DAY_BOOK_THEMES: Record<DayId, DayBookTheme> = {
     tagline: 'Poha with sev to start, dal fry lunch, paneer butter masala at night.',
     heroDishName: 'Poha',
     heroFood: FOOD_REFS.poha,
-    mealThumbs: { breakfast: FOOD_REFS.poha, lunch: null, dinner: null },
+    mealThumbs: {
+      breakfast: FOOD_REFS.poha,
+      lunch: FOOD_REFS.dal,
+      dinner: FOOD_REFS.paneerButterMasala,
+    },
   },
   tue: {
     dayId: 'tue',
@@ -755,7 +812,11 @@ export const DAY_BOOK_THEMES: Record<DayId, DayBookTheme> = {
     tagline: 'Aloo paratha and curd morning, rajma with mix veg lunch, chana masala dinner.',
     heroDishName: 'Aloo Paratha',
     heroFood: FOOD_REFS.paratha,
-    mealThumbs: { breakfast: FOOD_REFS.paratha, lunch: FOOD_REFS.sabzi, dinner: null },
+    mealThumbs: {
+      breakfast: FOOD_REFS.paratha,
+      lunch: FOOD_REFS.rajma,
+      dinner: FOOD_REFS.chanaMasala,
+    },
   },
   wed: {
     dayId: 'wed',
@@ -767,7 +828,11 @@ export const DAY_BOOK_THEMES: Record<DayId, DayBookTheme> = {
     tagline: 'Steamed idli sambar start, kadhi pakora lunch, veg kofta and ice cream.',
     heroDishName: 'Idli',
     heroFood: FOOD_REFS.idli,
-    mealThumbs: { breakfast: FOOD_REFS.idli, lunch: null, dinner: null },
+    mealThumbs: {
+      breakfast: FOOD_REFS.idli,
+      lunch: FOOD_REFS.kadhiPakora,
+      dinner: FOOD_REFS.vegKofta,
+    },
   },
   thu: {
     dayId: 'thu',
@@ -779,7 +844,11 @@ export const DAY_BOOK_THEMES: Record<DayId, DayBookTheme> = {
     tagline: 'Upma with chutney morning, chole puri lunch, yellow dal and aloo matar.',
     heroDishName: 'Upma',
     heroFood: FOOD_REFS.upma,
-    mealThumbs: { breakfast: FOOD_REFS.upma, lunch: null, dinner: FOOD_REFS.dal },
+    mealThumbs: {
+      breakfast: FOOD_REFS.upma,
+      lunch: FOOD_REFS.chanaMasala,
+      dinner: FOOD_REFS.dal,
+    },
   },
   fri: {
     dayId: 'fri',
@@ -791,7 +860,11 @@ export const DAY_BOOK_THEMES: Record<DayId, DayBookTheme> = {
     tagline: 'Omelette and toast breakfast, dal makhani lunch, veg biryani and kheer.',
     heroDishName: 'Omelette',
     heroFood: FOOD_REFS.omelette,
-    mealThumbs: { breakfast: FOOD_REFS.omelette, lunch: null, dinner: null },
+    mealThumbs: {
+      breakfast: FOOD_REFS.omelette,
+      lunch: FOOD_REFS.dalMakhani,
+      dinner: FOOD_REFS.vegBiryani,
+    },
   },
   sat: {
     dayId: 'sat',
@@ -803,7 +876,11 @@ export const DAY_BOOK_THEMES: Record<DayId, DayBookTheme> = {
     tagline: 'Crisp dosa and coffee morning, sambar rice lunch, pav bhaji and chaas.',
     heroDishName: 'Dosa',
     heroFood: FOOD_REFS.dosa,
-    mealThumbs: { breakfast: FOOD_REFS.dosa, lunch: null, dinner: FOOD_REFS.chaas },
+    mealThumbs: {
+      breakfast: FOOD_REFS.dosa,
+      lunch: FOOD_REFS.sambarRice,
+      dinner: FOOD_REFS.pavBhaji,
+    },
   },
   sun: {
     dayId: 'sun',
@@ -815,7 +892,11 @@ export const DAY_BOOK_THEMES: Record<DayId, DayBookTheme> = {
     tagline: 'Chole bhature breakfast, Sunday special thali lunch, light khichdi dinner.',
     heroDishName: 'Special Thali',
     heroFood: FOOD_REFS.thali,
-    mealThumbs: { breakfast: FOOD_REFS.chole, lunch: FOOD_REFS.thali, dinner: null },
+    mealThumbs: {
+      breakfast: FOOD_REFS.chole,
+      lunch: FOOD_REFS.thali,
+      dinner: FOOD_REFS.khichdi,
+    },
   },
 };
 

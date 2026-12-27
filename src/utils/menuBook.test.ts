@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { DAY_BOOK_THEMES, WEEKLY_MENU, type MealId } from '../data/menu';
 import {
   classifyDragIntent,
   completeBookTurn,
@@ -112,4 +115,21 @@ test('computeDragPreviewDeg clamps cleanly at first and last day', () => {
   assert.equal(computeDragPreviewDeg('horizontal', -100, 6), 0); // Can't pull past Sun
   assert.equal(computeDragPreviewDeg('vertical', -120, 3), 0);
   assert.ok(computeDragPreviewDeg('horizontal', -120, 3) < 0);
+});
+
+test('every Menu Book day has existing hero and meal thumbnail photos', () => {
+  const publicDir = path.resolve(process.cwd(), 'public');
+  const meals: MealId[] = ['breakfast', 'lunch', 'dinner'];
+  for (const day of WEEKLY_MENU) {
+    const theme = DAY_BOOK_THEMES[day.id];
+    assert.ok(theme, `Missing Menu Book theme for ${day.id}`);
+    const heroPath = path.join(publicDir, theme.heroFood.src.replace(/^\//, ''));
+    assert.ok(fs.existsSync(heroPath), `Missing hero photo for ${day.id}: ${theme.heroFood.src}`);
+    for (const mealId of meals) {
+      const thumb = theme.mealThumbs[mealId];
+      assert.ok(thumb, `Missing Menu Book thumbnail for ${day.id} ${mealId}`);
+      const thumbPath = path.join(publicDir, thumb.src.replace(/^\//, ''));
+      assert.ok(fs.existsSync(thumbPath), `Missing thumbnail file for ${day.id} ${mealId}: ${thumb.src}`);
+    }
+  }
 });

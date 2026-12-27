@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { WEEKLY_MENU, type MealId } from '../data/menu';
 import {
   MOBILE_RANGE_PAGE_SIZE,
   RANGE_TAB_THEMES,
+  getDishPhotoRef,
   getExtraGridColumnCount,
   getUniqueDishesForMeal,
   paginateDishesForMobile,
@@ -37,40 +40,83 @@ test('getUniqueDishesForMeal aggregates exact serving days accurately', () => {
   assert.deepEqual(roti.days, ['Mon', 'Tue', 'Wed', 'Fri', 'Sat']);
 });
 
-test('only the 11 specified dishes show photos; all others return null for typographic cards', () => {
-  const allowedWithPhoto = new Set([
-    'poha',
-    'idli',
-    'upma',
-    'dosa',
-    'omelette',
-    'aloo paratha',
-    'chole bhature',
-    'yellow dal',
-    'mix veg',
-    'chaas',
-    'special thali',
-  ]);
+test('every dish in WEEKLY_MENU has a photo mapping and every mapped file exists in public/', () => {
+  const publicDir = path.resolve(process.cwd(), 'public');
   const meals: MealId[] = ['breakfast', 'lunch', 'dinner'];
+  const missingMappings: string[] = [];
+  const missingFiles: string[] = [];
+
+  for (const day of WEEKLY_MENU) {
+    for (const mealId of meals) {
+      for (const rawDish of day[mealId]) {
+        const photo = getDishPhotoRef(rawDish);
+        if (!photo) {
+          missingMappings.push(`${day.shortDay} ${mealId}: ${rawDish}`);
+          continue;
+        }
+        const filePath = path.join(publicDir, photo.src.replace(/^\//, ''));
+        if (!fs.existsSync(filePath)) {
+          missingFiles.push(`${rawDish} -> ${photo.src}`);
+        }
+      }
+    }
+  }
+
+  assert.deepEqual(missingMappings, [], `Dishes missing photo mapping: ${missingMappings.join(', ')}`);
+  assert.deepEqual(missingFiles, [], `Photo mappings pointing to missing files: ${missingFiles.join(', ')}`);
+
+  // Verify Dish Range never hides photos on any card (including shared photos)
   for (const mealId of meals) {
     for (const dish of getUniqueDishesForMeal(mealId)) {
-      if (allowedWithPhoto.has(dish.key)) {
-        assert.ok(dish.photo, `${mealId}: ${dish.name} must have a photo`);
-      } else {
-        assert.equal(dish.photo, null, `${mealId}: ${dish.name} must be text-only`);
-      }
+      assert.ok(dish.photo, `${mealId}: ${dish.name} must render a photo`);
+      const filePath = path.join(publicDir, dish.photo.src.replace(/^\//, ''));
+      assert.ok(fs.existsSync(filePath), `${mealId}: ${dish.name} file missing: ${dish.photo.src}`);
     }
   }
 });
 
-test('no meal tab repeats the same PNG photo src across two cards', () => {
-  const meals: MealId[] = ['breakfast', 'lunch', 'dinner'];
-  for (const mealId of meals) {
-    const srcs = getUniqueDishesForMeal(mealId)
-      .map((d) => d.photo?.src)
-      .filter((s): s is string => Boolean(s));
-    assert.equal(srcs.length, new Set(srcs).size, `${mealId} must not duplicate photo src`);
+test('keeps original 11 mappings and applies explicit shared photo mappings without hiding duplicates', () => {
+  const expected: Record<string, string> = {
+    // Original 11
+    poha: '/food/opt/poha-plate.webp',
+    idli: '/food/opt/idli-sambar-chutney.webp',
+    upma: '/food/opt/upma-chutney-plate.webp',
+    dosa: '/food/opt/masala-dosa-plate.webp',
+    omelette: '/food/opt/omelette-bread-plate.webp',
+    'aloo paratha': '/food/opt/stuffed-paratha-plate.webp',
+    'chole bhature': '/food/opt/chole-bhature-plate.webp',
+    'yellow dal': '/food/opt/dal-tadka-bowl.webp',
+    'mix veg': '/food/opt/mixed-veg-sabzi-bowl.webp',
+    chaas: '/food/opt/masala-chaas-glass.webp',
+    'special thali': '/food/opt/indian-veg-thali.webp',
+    // Explicit shared mappings
+    dal: '/food/opt/dal-tadka-bowl.webp',
+    'dal fry': '/food/opt/dal-tadka-bowl.webp',
+    'steamed rice': '/food/opt/rice.webp',
+    'tea/coffee': '/food/opt/tea.webp',
+    paneer: '/food/opt/paneer-butter-masala.webp',
+    chole: '/food/opt/chana-masala.webp',
+    chutney: '/food/opt/coconut-chutney.webp',
+    sweet: '/food/opt/gulab-jamun.webp',
+    'aloo fry': '/food/opt/aloo-jeera.webp',
+  };
+
+  for (const [key, src] of Object.entries(expected)) {
+    const ref = getDishPhotoRef(key);
+    assert.ok(ref, `Expected mapping for "${key}"`);
+    assert.equal(ref.src, src, `Unexpected photo src for "${key}"`);
   }
+
+  // Confirm shared photos stay visible side-by-side within the same meal tab
+  const lunch = getUniqueDishesForMeal('lunch');
+  assert.equal(lunch.find((d) => d.key === 'dal')?.photo?.src, '/food/opt/dal-tadka-bowl.webp');
+  assert.equal(lunch.find((d) => d.key === 'dal fry')?.photo?.src, '/food/opt/dal-tadka-bowl.webp');
+  assert.equal(lunch.find((d) => d.key === 'rice')?.photo?.src, '/food/opt/rice.webp');
+  assert.equal(lunch.find((d) => d.key === 'steamed rice')?.photo?.src, '/food/opt/rice.webp');
+
+  const breakfast = getUniqueDishesForMeal('breakfast');
+  assert.equal(breakfast.find((d) => d.key === 'tea')?.photo?.src, '/food/opt/tea.webp');
+  assert.equal(breakfast.find((d) => d.key === 'tea/coffee')?.photo?.src, '/food/opt/tea.webp');
 });
 
 test('getExtraGridColumnCount balances 8, 9, and 12 extra items cleanly', () => {
