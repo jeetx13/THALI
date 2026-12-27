@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowLeft, ArrowRight, Star } from 'lucide-react';
@@ -15,33 +15,41 @@ import {
 } from './data/menu';
 import { getTodayDayIndexIst } from './utils/menuBook';
 import {
+  classifyFirebaseError,
   computeAllFloorVerdicts,
   computeMealSummary,
+  getIstLastDaysBounds,
   getLatestStartedSlot,
   getNextMealId,
   getPrevMealId,
   makeRatingDocId,
   makeVoteKey,
+  RATINGS_WINDOW_DAYS,
+  RATINGS_WINDOW_LABEL,
   validateRatingDraft,
   type RatingDraft,
   type RatingsSyncState,
 } from './utils/ratings';
-import { testConnection } from './firebase';
-import {
-  classifyFirebaseError,
-  saveRatingToFirestore,
-  startAnonymousAuth,
-  subscribeToCurrentWeekRatings,
-} from './services/ratingsService';
 import { WallAtmosphere } from './components/WallAtmosphere';
 import { Preloader } from './components/Preloader';
 import { Navbar, type ActiveSection } from './components/Navbar';
 import { FoodComposition } from './components/FoodComposition';
-import { MenuBookSection } from './components/MenuBookSection';
-import { DishRangeSection } from './components/DishRangeSection';
-import { RatingDialSection } from './components/RatingDialSection';
-import { FloorVerdictSection } from './components/FloorVerdictSection';
-import { FooterFinaleSection } from './components/FooterFinaleSection';
+
+const MenuBookSection = lazy(() =>
+  import('./components/MenuBookSection').then((m) => ({ default: m.MenuBookSection })),
+);
+const DishRangeSection = lazy(() =>
+  import('./components/DishRangeSection').then((m) => ({ default: m.DishRangeSection })),
+);
+const RatingDialSection = lazy(() =>
+  import('./components/RatingDialSection').then((m) => ({ default: m.RatingDialSection })),
+);
+const FloorVerdictSection = lazy(() =>
+  import('./components/FloorVerdictSection').then((m) => ({ default: m.FloorVerdictSection })),
+);
+const FooterFinaleSection = lazy(() =>
+  import('./components/FooterFinaleSection').then((m) => ({ default: m.FooterFinaleSection })),
+);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -71,7 +79,10 @@ export default function App() {
   });
 
   // Shared live Firestore ratings (never mix with demo data, never fall back to fake data)
+  const [now, setNow] = useState<Date>(() => new Date());
   const [authUid, setAuthUid] = useState<string | null>(null);
+  const [authRetryKey, setAuthRetryKey] = useState<number>(0);
+  const [listenerRetryKey, setListenerRetryKey] = useState<number>(0);
   const [sharedRatings, setSharedRatings] = useState<RatingRecord[]>([]);
   const [myVotes, setMyVotes] = useState<RatingRecordMap>({});
   const [syncState, setSyncState] = useState<RatingsSyncState>(() =>
@@ -87,17 +98,33 @@ export default function App() {
   const [activeMealId, setActiveMealId] = useState<MealId>('breakfast');
   const [activeRangeMealId, setActiveRangeMealId] = useState<MealId>('lunch');
   const [activeSection, setActiveSection] = useState<ActiveSection>('hero');
-  const [preferredRateMealId, setPreferredRateMealId] = useState<MealId>('breakfast');
+  const [preferredRateMealId, setPreferredRateMealId] = useState<MealId | null>(null);
+  const [rateRequestKey, setRateRequestKey] = useState<number>(0);
   const [preferredRateFloorId, setPreferredRateFloorId] = useState<string>(FLOORS[1].id);
   const [activeVerdictFloorId, setActiveVerdictFloorId] = useState<string>(FLOORS[0].id);
 
   const headlineRef = useRef<HTMLDivElement>(null);
+  const authUidRef = useRef<string | null>(null);
   const swipeStartX = useRef<number | null>(null);
   const swipeStartY = useRef<number | null>(null);
 
+  authUidRef.current = authUid;
+
+  // Refresh current time every minute so meals unlock and the week rolls over without reload
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(new Date());
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const activeMeal = MEALS[activeMealId];
-  const todayMenu = useMemo(() => WEEKLY_MENU[getTodayDayIndexIst(new Date())], []);
+  const todayMenu = useMemo(() => WEEKLY_MENU[getTodayDayIndexIst(now)], [now]);
   const todayMealDishesText = `${todayMenu[activeMealId].join(', ')}.`;
+  const last28Bounds = useMemo(
+    () => getIstLastDaysBounds(now, RATINGS_WINDOW_DAYS),
+    [now],
+  );
 
   // Keep demo data strictly isolated from live Firestore ratings
   const activeRecords: RatingRecord[] = useMemo(
@@ -141,11 +168,14 @@ export default function App() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Track browser online / offline status
+  // Track browser online / offline status and retry anonymous auth on reconnect
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
       setSyncError(undefined);
+      if (!authUidRef.current) {
+        setAuthRetryKey((k) => k + 1);
+      }
     };
     const handleOffline = () => {
       setIsOnline(false);
@@ -160,24 +190,58 @@ export default function App() {
     };
   }, []);
 
-  // Boot connectivity check + silent Firebase Anonymous Auth (no login screen)
+  const handleRetryAuth = useCallback(() => {
+    setSyncError(undefined);
+    if (!authUidRef.current) {
+      setAuthRetryKey((k) => k + 1);
+    } else {
+      setListenerRetryKey((k) => k + 1);
+    }
+  }, []);
+
+  // Lazily load Firebase and run silent Anonymous Auth (no login screen)
   useEffect(() => {
-    void testConnection();
-    const unsubscribe = startAnonymousAuth({
-      onReady: (user) => {
-        setAuthUid(user.uid);
-        setSyncError(undefined);
-      },
-      onError: (error) => {
+    if (!isOnline) {
+      setSyncState('offline');
+      setSyncError('You are offline. Live ratings will sync once you reconnect.');
+      return;
+    }
+
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+
+    setSyncState('loading');
+    import('./services/ratingsService')
+      .then(({ startAnonymousAuth }) => {
+        if (cancelled) return;
+        unsubscribe = startAnonymousAuth({
+          onReady: (user) => {
+            if (cancelled) return;
+            setAuthUid(user.uid);
+            setSyncError(undefined);
+          },
+          onError: (error) => {
+            if (cancelled) return;
+            const classified = classifyFirebaseError(error);
+            setSyncState(classified.kind);
+            setSyncError(classified.message);
+          },
+        });
+      })
+      .catch((error) => {
+        if (cancelled) return;
         const classified = classifyFirebaseError(error);
         setSyncState(classified.kind);
         setSyncError(classified.message);
-      },
-    });
-    return unsubscribe;
-  }, []);
+      });
 
-  // Live Firestore listener scoped strictly to the current Asia/Kolkata week
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
+  }, [authRetryKey, isOnline]);
+
+  // Live Firestore listener scoped to the last 28 days in Asia/Kolkata (resubscribes on IST day rollover)
   useEffect(() => {
     if (!authUid) return;
     if (!isOnline) {
@@ -186,30 +250,48 @@ export default function App() {
       return;
     }
 
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+
     setSyncState('loading');
-    const unsubscribe = subscribeToCurrentWeekRatings({
-      now: new Date(),
-      uid: authUid,
-      onData: ({ sharedRecords, myVotes: ownVotes, fromCache }) => {
-        setSharedRatings(sharedRecords);
-        setMyVotes(ownVotes);
-        if (fromCache && typeof navigator !== 'undefined' && !navigator.onLine) {
-          setSyncState('offline');
-          setSyncError('You are offline. Showing cached data paused until reconnect.');
-        } else {
-          setSyncState('ready');
-          setSyncError(undefined);
-        }
-      },
-      onError: (error) => {
+    import('./services/ratingsService')
+      .then(({ subscribeToRecentRatings }) => {
+        if (cancelled) return;
+        unsubscribe = subscribeToRecentRatings({
+          now: new Date(),
+          uid: authUid,
+          onData: ({ sharedRecords, myVotes: ownVotes, fromCache }) => {
+            if (cancelled) return;
+            setSharedRatings(sharedRecords);
+            setMyVotes(ownVotes);
+            if (fromCache && typeof navigator !== 'undefined' && !navigator.onLine) {
+              setSyncState('offline');
+              setSyncError('You are offline. Showing cached data paused until reconnect.');
+            } else {
+              setSyncState('ready');
+              setSyncError(undefined);
+            }
+          },
+          onError: (error) => {
+            if (cancelled) return;
+            const classified = classifyFirebaseError(error);
+            setSyncState(classified.kind);
+            setSyncError(classified.message);
+          },
+        });
+      })
+      .catch((error) => {
+        if (cancelled) return;
         const classified = classifyFirebaseError(error);
         setSyncState(classified.kind);
         setSyncError(classified.message);
-      },
-    });
+      });
 
-    return unsubscribe;
-  }, [authUid, isOnline]);
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
+  }, [authUid, isOnline, last28Bounds.startDateIso, last28Bounds.endDateIso, listenerRetryKey]);
 
   // Track which full-screen section is currently in view for Navbar highlight & logo contrast
   useEffect(() => {
@@ -275,6 +357,7 @@ export default function App() {
   const jumpToRateFor = useCallback(
     (mealId: MealId, floorId?: string) => {
       setPreferredRateMealId(mealId);
+      setRateRequestKey((k) => k + 1);
       if (floorId) setPreferredRateFloorId(floorId);
       scrollToElement('rate');
     },
@@ -291,8 +374,8 @@ export default function App() {
 
   const handleSubmitVote = useCallback(
     async (draft: RatingDraft) => {
-      const now = new Date();
-      const validation = validateRatingDraft(draft, now);
+      const submitNow = new Date();
+      const validation = validateRatingDraft(draft, submitNow);
       if (!validation.ok) {
         return { ok: false, error: validation.error };
       }
@@ -313,6 +396,7 @@ export default function App() {
       const existing = myVotes[makeVoteKey(draft.dateIso, draft.mealId)];
       setIsSaving(true);
       try {
+        const { saveRatingToFirestore } = await import('./services/ratingsService');
         const docId = await saveRatingToFirestore(authUid, draft);
         const record: RatingRecord = {
           id: docId || makeRatingDocId(authUid, draft.dateIso, draft.mealId),
@@ -320,7 +404,7 @@ export default function App() {
           mealId: draft.mealId,
           floorId: draft.floorId,
           score: draft.score,
-          updatedAt: now.toISOString(),
+          updatedAt: submitNow.toISOString(),
         };
         return {
           ok: true,
@@ -605,6 +689,12 @@ export default function App() {
                           {heroMealSummary.average.toFixed(1)}
                         </span>
                       </span>
+                      <span
+                        className="text-[10px] font-semibold uppercase tracking-[0.05em] opacity-80"
+                        style={{ color: activeMeal.uiMutedColor }}
+                      >
+                        {RATINGS_WINDOW_LABEL}
+                      </span>
                     </span>
                   ) : (
                     <span className="block text-[13px] font-bold leading-tight whitespace-nowrap">
@@ -678,6 +768,12 @@ export default function App() {
                       <span className="font-display text-[1.9rem] leading-none">
                         {heroMealSummary.average.toFixed(1)}
                       </span>
+                    </span>
+                    <span
+                      className="text-[9.5px] font-semibold uppercase tracking-[0.05em] opacity-80"
+                      style={{ color: activeMeal.uiMutedColor }}
+                    >
+                      {RATINGS_WINDOW_LABEL}
                     </span>
                   </>
                 ) : (
@@ -763,65 +859,80 @@ export default function App() {
       </main>
 
       {/* Printed weekly menu book on a wooden table with 3D CSS page turns */}
-      <MenuBookSection
-        activeRecords={activeRecords}
-        syncState={syncState}
-        demoMode={demoMode}
-        onToggleDemo={() => setDemoMode((prev) => !prev)}
-        onRateMeal={(mealId) => jumpToRateFor(mealId)}
-        reducedMotion={reducedMotion}
-        isKeyboardActive={activeSection === 'menu'}
-      />
+      <Suspense fallback={<div className="min-h-[100dvh] wood-table-surface" aria-hidden="true" />}>
+        <MenuBookSection
+          now={now}
+          activeRecords={activeRecords}
+          syncState={syncState}
+          demoMode={demoMode}
+          onToggleDemo={() => setDemoMode((prev) => !prev)}
+          onRateMeal={(mealId) => jumpToRateFor(mealId)}
+          reducedMotion={reducedMotion}
+          isKeyboardActive={activeSection === 'menu'}
+        />
+      </Suspense>
 
       {/* Bento dish range section after the Menu Book: Breakfast / Lunch / Dinner tabs with flipping cards */}
-      <DishRangeSection
-        onRateMeal={(mealId) => jumpToRateFor(mealId)}
-        onActiveMealWallChange={setActiveRangeMealId}
-        reducedMotion={reducedMotion}
-      />
+      <Suspense fallback={<div className="min-h-[100dvh] bg-[#BF2413]" aria-hidden="true" />}>
+        <DishRangeSection
+          onRateMeal={(mealId) => jumpToRateFor(mealId)}
+          onActiveMealWallChange={setActiveRangeMealId}
+          reducedMotion={reducedMotion}
+        />
+      </Suspense>
 
       {/* Connected Sections A & B: Analog kitchen-scale Rating Dial + Stamped "RATED" paper slip */}
-      <RatingDialSection
-        myVotes={myVotes}
-        syncState={syncState}
-        syncError={syncError}
-        isSaving={isSaving}
-        demoMode={demoMode}
-        onToggleDemo={() => setDemoMode((prev) => !prev)}
-        preferredMealId={preferredRateMealId}
-        preferredFloorId={preferredRateFloorId}
-        onSubmitVote={handleSubmitVote}
-        onJumpToVerdict={(floorId) => jumpToVerdictFor(floorId)}
-        reducedMotion={reducedMotion}
-      />
+      <Suspense fallback={<div className="min-h-[100dvh] bg-[#0F6B45]" aria-hidden="true" />}>
+        <RatingDialSection
+          now={now}
+          myVotes={myVotes}
+          syncState={syncState}
+          syncError={syncError}
+          isSaving={isSaving}
+          demoMode={demoMode}
+          onToggleDemo={() => setDemoMode((prev) => !prev)}
+          onRetryAuth={handleRetryAuth}
+          preferredMealId={preferredRateMealId}
+          rateRequestKey={rateRequestKey}
+          preferredFloorId={preferredRateFloorId}
+          onSubmitVote={handleSubmitVote}
+          onJumpToVerdict={(floorId) => jumpToVerdictFor(floorId)}
+          reducedMotion={reducedMotion}
+        />
+      </Suspense>
 
       {/* Connected Section C: Full-screen Floor Verdict posters that tear down the middle */}
-      <FloorVerdictSection
-        verdicts={floorVerdicts}
-        activeFloorId={activeVerdictFloorId}
-        onChangeFloor={setActiveVerdictFloorId}
-        syncState={syncState}
-        syncError={syncError}
-        demoMode={demoMode}
-        onToggleDemo={() => setDemoMode((prev) => !prev)}
-        onRateFloor={(floorId) => jumpToRateFor(activeMealId, floorId)}
-        reducedMotion={reducedMotion}
-      />
+      <Suspense fallback={<div className="min-h-[100dvh] bg-[#BF2413]" aria-hidden="true" />}>
+        <FloorVerdictSection
+          verdicts={floorVerdicts}
+          activeFloorId={activeVerdictFloorId}
+          onChangeFloor={setActiveVerdictFloorId}
+          syncState={syncState}
+          syncError={syncError}
+          demoMode={demoMode}
+          onToggleDemo={() => setDemoMode((prev) => !prev)}
+          onRetryAuth={handleRetryAuth}
+          onRateFloor={(floorId) => jumpToRateFor(activeMealId, floorId)}
+          reducedMotion={reducedMotion}
+        />
+      </Suspense>
 
       {/* Final sunlit static screen: solid 3D THALI letters + grounded mess food clusters */}
-      <FooterFinaleSection
-        onNavigate={(target) => {
-          if (target === 'breakfast' || target === 'lunch' || target === 'dinner') {
-            selectMeal(target, true);
-          } else {
-            scrollToElement(target);
-          }
-        }}
-        onRateTodaysMeal={() => {
-          const latest = getLatestStartedSlot(new Date());
-          jumpToRateFor(latest ? latest.mealId : 'breakfast');
-        }}
-      />
+      <Suspense fallback={<div className="min-h-[40vh] bg-[#E39A0B]" aria-hidden="true" />}>
+        <FooterFinaleSection
+          onNavigate={(target) => {
+            if (target === 'breakfast' || target === 'lunch' || target === 'dinner') {
+              selectMeal(target, true);
+            } else {
+              scrollToElement(target);
+            }
+          }}
+          onRateTodaysMeal={() => {
+            const latest = getLatestStartedSlot(now);
+            jumpToRateFor(latest ? latest.mealId : 'breakfast');
+          }}
+        />
+      </Suspense>
     </div>
   );
 }

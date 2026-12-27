@@ -7,7 +7,11 @@ import {
   RATING_DISCLAIMER,
   type FloorInfo,
 } from '../data/menu';
-import type { FloorVerdict, RatingsSyncState } from '../utils/ratings';
+import {
+  RATINGS_WINDOW_LABEL,
+  type FloorVerdict,
+  type RatingsSyncState,
+} from '../utils/ratings';
 
 interface FloorVerdictSectionProps {
   verdicts: FloorVerdict[];
@@ -17,6 +21,7 @@ interface FloorVerdictSectionProps {
   syncError?: string;
   demoMode: boolean;
   onToggleDemo: () => void;
+  onRetryAuth?: () => void;
   onRateFloor: (floorId: string) => void;
   reducedMotion: boolean;
 }
@@ -65,12 +70,14 @@ function PosterFace({
   syncState,
   syncError,
   demoMode,
+  onRetryAuth,
   isStaticPreview = false,
 }: {
   verdict: FloorVerdict;
   syncState: RatingsSyncState;
   syncError?: string;
   demoMode: boolean;
+  onRetryAuth?: () => void;
   isStaticPreview?: boolean;
 }) {
   const { floor, total, bestMeal, worstMeal, isTiedAcrossQualifying, qualifyingMealCount } =
@@ -153,12 +160,21 @@ function PosterFace({
               </p>
               <p className="mt-1 text-xs font-medium opacity-85">
                 {syncState === 'loading'
-                  ? 'Connecting to this week’s live ratings.'
+                  ? `Connecting to ${RATINGS_WINDOW_LABEL.toLowerCase()} of live ratings.`
                   : syncError ??
                     (syncState === 'offline'
                       ? 'Verdicts will resume as soon as you reconnect.'
                       : 'Could not load live ratings right now.')}
               </p>
+              {syncState === 'error' && onRetryAuth && !isStaticPreview && (
+                <button
+                  type="button"
+                  onClick={onRetryAuth}
+                  className="mt-2.5 px-3.5 py-1.5 bg-[#BF2413] text-[#FBE7C2] text-xs font-bold uppercase tracking-[0.04em] shadow-[0_3px_0_#32090B] hover:bg-[#A31B0E] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0F12]"
+                >
+                  Retry
+                </button>
+              )}
             </div>
           ) : total.hasEnough && total.average !== null ? (
             <div>
@@ -167,7 +183,7 @@ function PosterFace({
                   {total.average.toFixed(1)}
                 </span>
                 <span className="text-sm font-bold opacity-80">
-                  out of 5 · {total.count} ratings
+                  out of 5 · {total.count} ratings · {RATINGS_WINDOW_LABEL}
                 </span>
               </div>
 
@@ -247,6 +263,7 @@ export function FloorVerdictSection({
   syncError,
   demoMode,
   onToggleDemo,
+  onRetryAuth,
   onRateFloor,
   reducedMotion,
 }: FloorVerdictSectionProps) {
@@ -368,6 +385,7 @@ export function FloorVerdictSection({
         syncState={syncState}
         syncError={syncError}
         demoMode={demoMode}
+        onRetryAuth={onRetryAuth}
       />
 
       {/* Outgoing torn poster split cleanly down the jagged middle */}
@@ -485,7 +503,7 @@ export function FloorVerdictSection({
                   ? 'Offline — paused'
                   : 'Ratings unavailable'
               : currentVerdict.total.hasEnough
-                ? `${currentVerdict.total.count} ratings this week`
+                ? `${currentVerdict.total.count} ratings · ${RATINGS_WINDOW_LABEL}`
                 : currentVerdict.total.statusText}
           </p>
         </div>

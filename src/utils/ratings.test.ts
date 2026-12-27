@@ -12,8 +12,10 @@ import {
   classifyFirebaseError,
   computeFloorVerdict,
   computeMealSummary,
+  getIstLastDaysBounds,
   getIstParts,
   getIstWeekBounds,
+  getLatestStartedSlotToday,
   getRatingAngleDeg,
   getWeekMealSlots,
   hasMealStartedIst,
@@ -21,6 +23,8 @@ import {
   isOwnedRatingDocId,
   makeRatingDocId,
   parseFirestoreRatingDoc,
+  RATINGS_WINDOW_DAYS,
+  RATINGS_WINDOW_LABEL,
   upsertVoteRecord,
   validateRatingDraft,
 } from './ratings';
@@ -62,6 +66,44 @@ test('getIstWeekBounds returns Monday..Sunday bounds in Asia/Kolkata across UTC 
   assert.equal(isDateInIstWeek('2026-12-27', SAT_1400_IST), true);
   assert.equal(isDateInIstWeek('2026-12-20', SAT_1400_IST), false);
   assert.equal(isDateInIstWeek('2026-12-28', SAT_1400_IST), false);
+});
+
+test('getIstLastDaysBounds returns inclusive 28-day window ending today in Asia/Kolkata', () => {
+  assert.equal(RATINGS_WINDOW_DAYS, 28);
+  assert.equal(RATINGS_WINDOW_LABEL, 'Last 4 weeks');
+
+  // 28 days ending 2026-12-26 -> 2026-11-29 .. 2026-12-26 (inclusive)
+  assert.deepEqual(getIstLastDaysBounds(SAT_1400_IST), {
+    startDateIso: '2026-11-29',
+    endDateIso: '2026-12-26',
+  });
+
+  // Sunday 2026-12-27 19:00 UTC == Monday 2026-12-28 00:30 IST
+  const monEarlyIst = new Date('2026-12-27T19:00:00Z');
+  assert.deepEqual(getIstLastDaysBounds(monEarlyIst, 28), {
+    startDateIso: '2026-12-01',
+    endDateIso: '2026-12-28',
+  });
+});
+
+test('getLatestStartedSlotToday returns the latest meal started today in Asia/Kolkata', () => {
+  // 2026-12-26 07:00 IST (01:30 UTC) -> before breakfast starts at 07:30
+  assert.equal(getLatestStartedSlotToday(new Date('2026-12-26T01:30:00Z')), null);
+
+  // 2026-12-26 08:00 IST (02:30 UTC) -> breakfast
+  const morning = getLatestStartedSlotToday(new Date('2026-12-26T02:30:00Z'));
+  assert.equal(morning?.dateIso, '2026-12-26');
+  assert.equal(morning?.mealId, 'breakfast');
+
+  // 2026-12-26 14:00 IST -> lunch
+  const afternoon = getLatestStartedSlotToday(SAT_1400_IST);
+  assert.equal(afternoon?.dateIso, '2026-12-26');
+  assert.equal(afternoon?.mealId, 'lunch');
+
+  // 2026-12-26 20:00 IST (14:30 UTC) -> dinner
+  const evening = getLatestStartedSlotToday(new Date('2026-12-26T14:30:00Z'));
+  assert.equal(evening?.dateIso, '2026-12-26');
+  assert.equal(evening?.mealId, 'dinner');
 });
 
 test('hasMealStartedIst blocks future dates and today unstarted meals', () => {

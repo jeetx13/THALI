@@ -13,6 +13,9 @@ import {
 
 export type RatingsSyncState = 'loading' | 'ready' | 'offline' | 'error';
 
+export const RATINGS_WINDOW_DAYS = 28;
+export const RATINGS_WINDOW_LABEL = 'Last 4 weeks';
+
 export interface IstDateParts {
   dateIso: string; // YYYY-MM-DD
   year: number;
@@ -291,6 +294,19 @@ export function getIstWeekBounds(now: Date): IstWeekBounds {
   return { startDateIso, endDateIso };
 }
 
+/**
+ * Computes inclusive bounds for the last `days` calendar days ending today in Asia/Kolkata.
+ */
+export function getIstLastDaysBounds(
+  now: Date,
+  days: number = RATINGS_WINDOW_DAYS,
+): IstWeekBounds {
+  const ist = getIstParts(now);
+  const safeDays = Math.max(1, Math.floor(days));
+  const startDateIso = addDaysUtcIso(ist.dateIso, -(safeDays - 1));
+  return { startDateIso, endDateIso: ist.dateIso };
+}
+
 export function isDateInIstWeek(dateIso: string, now: Date): boolean {
   if (!DATE_ISO_REGEX.test(dateIso)) return false;
   const { startDateIso, endDateIso } = getIstWeekBounds(now);
@@ -357,6 +373,19 @@ export function getLatestStartedSlot(now: Date): WeekMealSlot | null {
   const started = getWeekMealSlots(now).filter((slot) => slot.started);
   if (started.length === 0) return null;
   return started[started.length - 1];
+}
+
+/**
+ * Returns the latest meal slot that has already started today in Asia/Kolkata,
+ * or null if today's breakfast has not started yet (before 07:30 IST).
+ */
+export function getLatestStartedSlotToday(now: Date): WeekMealSlot | null {
+  const ist = getIstParts(now);
+  const startedToday = getWeekMealSlots(now).filter(
+    (slot) => slot.dateIso === ist.dateIso && slot.started,
+  );
+  if (startedToday.length === 0) return null;
+  return startedToday[startedToday.length - 1];
 }
 
 export function formatNotEnoughText(count: number): string {

@@ -15,6 +15,7 @@ import {
   computeMealSummary,
   formatShortIstDate,
   getWeekMealSlots,
+  RATINGS_WINDOW_LABEL,
   type RatingsSyncState,
   type ThresholdSummary,
 } from '../utils/ratings';
@@ -33,6 +34,7 @@ import {
 } from '../utils/menuBook';
 
 interface MenuBookSectionProps {
+  now: Date;
   activeRecords: RatingRecord[];
   syncState: RatingsSyncState;
   demoMode: boolean;
@@ -267,7 +269,7 @@ function RightSpreadPage({
                     <span className="inline-flex items-center gap-1 text-[12px] font-bold text-[#360A0D] tabular-nums">
                       <Star className="w-3.5 h-3.5 fill-[#BF2413] text-[#BF2413]" aria-hidden="true" />
                       <span>
-                        {summary.average.toFixed(1)} out of 5 · {summary.count} ratings
+                        {summary.average.toFixed(1)} out of 5 · {summary.count} ratings · {RATINGS_WINDOW_LABEL}
                       </span>
                     </span>
                   ) : (
@@ -449,7 +451,7 @@ function MobileSinglePage({
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#360A0D] tabular-nums">
                       <Star className="w-3 h-3 fill-[#BF2413] text-[#BF2413]" aria-hidden="true" />
                       <span>
-                        {summary.average.toFixed(1)} out of 5 · {summary.count} ratings
+                        {summary.average.toFixed(1)} out of 5 · {summary.count} ratings · {RATINGS_WINDOW_LABEL}
                       </span>
                     </span>
                   ) : (
@@ -478,6 +480,7 @@ function MobileSinglePage({
  * single-page mobile view, reduced-motion fade, and IST today default.
  */
 export function MenuBookSection({
+  now,
   activeRecords,
   syncState,
   demoMode,
@@ -486,7 +489,6 @@ export function MenuBookSection({
   reducedMotion,
   isKeyboardActive,
 }: MenuBookSectionProps) {
-  const [now] = useState<Date>(() => new Date());
   const todayIndex = useMemo(() => getTodayDayIndexIst(now), [now]);
   const weekDates = useMemo(() => {
     const slots = getWeekMealSlots(now);

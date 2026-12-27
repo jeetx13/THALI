@@ -9,6 +9,7 @@ import {
   doc,
   limit,
   onSnapshot,
+  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -26,11 +27,12 @@ import {
 import {
   buildRatingPayload,
   classifyFirebaseError,
-  getIstWeekBounds,
+  getIstLastDaysBounds,
   isOwnedRatingDocId,
   makeRatingDocId,
   makeVoteKey,
   parseFirestoreRatingDoc,
+  RATINGS_WINDOW_DAYS,
   type RatingDraft,
 } from '../utils/ratings';
 
@@ -85,43 +87,44 @@ export function startAnonymousAuth({ onReady, onError }: AnonymousAuthHandlers):
   };
 }
 
-export interface WeekRatingsUpdate {
+export interface RecentRatingsUpdate {
   sharedRecords: RatingRecord[];
   myVotes: RatingRecordMap;
   fromCache: boolean;
 }
 
-export interface SubscribeWeekRatingsParams {
+export interface SubscribeRecentRatingsParams {
   now: Date;
   uid: string;
-  onData: (update: WeekRatingsUpdate) => void;
+  onData: (update: RecentRatingsUpdate) => void;
   onError: (error: unknown) => void;
 }
 
 const RATINGS_COLLECTION = 'ratings';
-const WEEK_QUERY_LIMIT = 500;
+const RATINGS_QUERY_LIMIT = 500;
 
 /**
- * Listens live ONLY to ratings within the current Asia/Kolkata week (Monday–Sunday).
+ * Listens live to ratings within the last 28 days (Asia/Kolkata), newest dates first.
  */
-export function subscribeToCurrentWeekRatings({
+export function subscribeToRecentRatings({
   now,
   uid,
   onData,
   onError,
-}: SubscribeWeekRatingsParams): Unsubscribe {
+}: SubscribeRecentRatingsParams): Unsubscribe {
   if (!auth.currentUser || !uid || auth.currentUser.uid !== uid) {
     onError(new Error('Anonymous sign-in must finish before loading ratings.'));
     return () => {};
   }
 
-  const { startDateIso, endDateIso } = getIstWeekBounds(now);
+  const { startDateIso, endDateIso } = getIstLastDaysBounds(now, RATINGS_WINDOW_DAYS);
 
   const liveQuery = query(
     collection(db, RATINGS_COLLECTION),
     where('dateIso', '>=', startDateIso),
     where('dateIso', '<=', endDateIso),
-    limit(WEEK_QUERY_LIMIT),
+    orderBy('dateIso', 'desc'),
+    limit(RATINGS_QUERY_LIMIT),
   );
 
   return onSnapshot(

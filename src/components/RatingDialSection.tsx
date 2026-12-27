@@ -15,9 +15,11 @@ import {
 import {
   formatShortIstDate,
   getLatestStartedSlot,
+  getLatestStartedSlotToday,
   getRatingAngleDeg,
   getWeekMealSlots,
   makeVoteKey,
+  RATINGS_WINDOW_LABEL,
   validateRatingDraft,
   type RatingDraft,
   type RatingsSyncState,
@@ -39,13 +41,16 @@ export interface SubmitVoteResult {
 }
 
 interface RatingDialSectionProps {
+  now: Date;
   myVotes: RatingRecordMap;
   syncState: RatingsSyncState;
   syncError?: string;
   isSaving: boolean;
   demoMode: boolean;
   onToggleDemo: () => void;
-  preferredMealId: MealId;
+  onRetryAuth?: () => void;
+  preferredMealId: MealId | null;
+  rateRequestKey: number;
   preferredFloorId: string;
   onSubmitVote: (draft: RatingDraft) => Promise<SubmitVoteResult>;
   onJumpToVerdict: (floorId: string) => void;
@@ -58,19 +63,21 @@ interface RatingDialSectionProps {
  *  B) On submit: thali is rubber-stamped "RATED" and a serrated paper slip displays floor, date, meal, and score.
  */
 export function RatingDialSection({
+  now,
   myVotes,
   syncState,
   syncError,
   isSaving,
   demoMode,
   onToggleDemo,
+  onRetryAuth,
   preferredMealId,
+  rateRequestKey,
   preferredFloorId,
   onSubmitVote,
   onJumpToVerdict,
   reducedMotion,
 }: RatingDialSectionProps) {
-  const [now] = useState<Date>(() => new Date());
   const weekSlots = useMemo(() => getWeekMealSlots(now), [now]);
   const days = useMemo(() => {
     const map = new Map<string, { dateIso: string; dayLabel: string; shortDate: string; hasStarted: boolean }>();
@@ -90,11 +97,10 @@ export function RatingDialSection({
     return Array.from(map.values());
   }, [weekSlots]);
 
-  const initialSlot = useMemo(() => {
-    const started = weekSlots.filter((s) => s.started);
-    const matchingMeal = [...started].reverse().find((s) => s.mealId === preferredMealId);
-    return matchingMeal ?? getLatestStartedSlot(now) ?? weekSlots[0];
-  }, [weekSlots, preferredMealId, now]);
+  const initialSlot = useMemo(
+    () => getLatestStartedSlotToday(now) ?? getLatestStartedSlot(now) ?? weekSlots[0],
+    [weekSlots, now],
+  );
 
   const [selectedFloorId, setSelectedFloorId] = useState<string>(preferredFloorId || FLOORS[1].id);
   const [selectedDateIso, setSelectedDateIso] = useState<string>(initialSlot.dateIso);
@@ -108,6 +114,17 @@ export function RatingDialSection({
   const stampRef = useRef<HTMLDivElement>(null);
   const slipRef = useRef<HTMLDivElement>(null);
 
+  // Keep selected date inside the current Asia/Kolkata week when week rolls over without reload
+  useEffect(() => {
+    if (!weekSlots.some((s) => s.dateIso === selectedDateIso)) {
+      const fallback = getLatestStartedSlotToday(now) ?? getLatestStartedSlot(now) ?? weekSlots[0];
+      if (fallback) {
+        setSelectedDateIso(fallback.dateIso);
+        setSelectedMealId(fallback.mealId);
+      }
+    }
+  }, [weekSlots, selectedDateIso, now]);
+
   // Sync preferred floor when user clicks "Rate this floor" on Floor Verdict
   useEffect(() => {
     if (preferredFloorId && FLOORS.some((f) => f.id === preferredFloorId)) {
@@ -115,8 +132,9 @@ export function RatingDialSection({
     }
   }, [preferredFloorId]);
 
-  // Sync preferred meal when clicked from hero (only if that meal has started on the selected/latest day)
+  // Sync preferred meal ONLY when user explicitly clicked a meal/floor rate CTA
   useEffect(() => {
+    if (rateRequestKey === 0 || !preferredMealId) return;
     const startedMatch = [...weekSlots]
       .reverse()
       .find((s) => s.started && s.mealId === preferredMealId);
@@ -124,7 +142,7 @@ export function RatingDialSection({
       setSelectedDateIso(startedMatch.dateIso);
       setSelectedMealId(startedMatch.mealId);
     }
-  }, [preferredMealId, weekSlots]);
+  }, [rateRequestKey, preferredMealId, weekSlots]);
 
   const daySlots = useMemo(
     () => weekSlots.filter((s) => s.dateIso === selectedDateIso),
@@ -216,7 +234,9 @@ export function RatingDialSection({
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (isSaving) return;
+    if (isSaving || syncState === 'loading' || syncState === 'offline' || syncState === 'error') {
+      return;
+    }
 
     const draft: RatingDraft = {
       dateIso: activeSlot.dateIso,
@@ -492,7 +512,7 @@ export function RatingDialSection({
                 role="status"
                 className="p-3 bg-[#0C4E33] border border-[#FBE7C2]/30 text-[#FBE7C2] text-xs font-semibold"
               >
-                Loading live shared ratings for this week…
+                Loading live shared ratings ({RATINGS_WINDOW_LABEL.toLowerCase()})…
               </p>
             )}
 
@@ -505,13 +525,22 @@ export function RatingDialSection({
               </p>
             )}
 
-            {syncState === 'error' && syncError && (
-              <p
+            {syncState === 'error' && (
+              <div
                 role="alert"
-                className="p-3 bg-[#BF2413] text-[#FBE7C2] text-xs font-bold shadow-[0_3px_0_#32090B]"
+                className="p-3 bg-[#BF2413] text-[#FBE7C2] text-xs font-bold shadow-[0_3px_0_#32090B] flex items-center justify-between gap-3"
               >
-                {syncError}
-              </p>
+                <span>{syncError ?? 'Could not reach shared ratings right now.'}</span>
+                {onRetryAuth && (
+                  <button
+                    type="button"
+                    onClick={onRetryAuth}
+                    className="px-2.5 py-1 bg-[#FBE7C2] text-[#4A0F12] text-[11px] font-bold uppercase tracking-[0.04em] hover:bg-[#FFF2D8] transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
+                  >
+                    Retry
+                  </button>
+                )}
+              </div>
             )}
 
             {/* Floor picker */}
@@ -829,16 +858,20 @@ export function RatingDialSection({
 
             <button
               type="submit"
-              disabled={isSaving || syncState === 'loading' || syncState === 'offline'}
+              disabled={
+                isSaving || syncState === 'loading' || syncState === 'offline' || syncState === 'error'
+              }
               className="thali-cta-btn w-full py-4 px-7 rounded-[8px] font-display text-2xl tracking-[0.02em] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
             >
               {isSaving
                 ? 'Saving…'
                 : syncState === 'offline'
                   ? 'Offline — cannot save'
-                  : existingVote
-                    ? 'Replace rating'
-                    : 'Stamp rating'}
+                  : syncState === 'error'
+                    ? 'Ratings unavailable'
+                    : existingVote
+                      ? 'Replace rating'
+                      : 'Stamp rating'}
             </button>
 
             <p className="text-xs text-[#FBE7C2]/80">
