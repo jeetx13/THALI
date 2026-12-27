@@ -118,7 +118,7 @@ function PosterFace({
       {/* Prominent SAMPLE DATA marker on every poster when Demo mode is on */}
       {demoMode && (
         <div
-          className="relative z-20 self-start sm:self-center inline-flex items-center px-3.5 py-1.5 bg-[#E39A0B] text-[#4A0F12] text-xs font-bold tracking-[0.08em] uppercase shadow-[0_3px_0_#32090B]"
+          className="relative z-20 self-start sm:self-center inline-flex items-center px-3.5 py-1.5 bg-[#E39A0B] text-[#4A0F12] text-xs md:text-[13px] font-bold tracking-[0.08em] uppercase shadow-[0_3px_0_#32090B]"
           aria-hidden={isStaticPreview}
         >
           SAMPLE DATA
@@ -158,7 +158,7 @@ function PosterFace({
                     ? 'You are offline.'
                     : 'Shared ratings unavailable.'}
               </p>
-              <p className="mt-1 text-xs font-medium opacity-85">
+              <p className="mt-1 text-xs md:text-[13px] font-medium opacity-90">
                 {syncState === 'loading'
                   ? `Connecting to ${RATINGS_WINDOW_LABEL.toLowerCase()} of live ratings.`
                   : syncError ??
@@ -170,7 +170,7 @@ function PosterFace({
                 <button
                   type="button"
                   onClick={onRetryAuth}
-                  className="mt-2.5 px-3.5 py-1.5 bg-[#BF2413] text-[#FBE7C2] text-xs font-bold uppercase tracking-[0.04em] shadow-[0_3px_0_#32090B] hover:bg-[#A31B0E] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0F12]"
+                  className="mt-2.5 px-3.5 py-1.5 bg-[#BF2413] text-[#FBE7C2] text-xs md:text-[13px] font-bold uppercase tracking-[0.04em] shadow-[0_3px_0_#32090B] hover:bg-[#A31B0E] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0F12]"
                 >
                   Retry
                 </button>
@@ -182,12 +182,12 @@ function PosterFace({
                 <span className="font-display text-4xl sm:text-5xl leading-none tabular-nums">
                   {total.average.toFixed(1)}
                 </span>
-                <span className="text-sm font-bold opacity-80">
+                <span className="text-sm font-bold opacity-85">
                   out of 5 · {total.count} ratings · {RATINGS_WINDOW_LABEL}
                 </span>
               </div>
 
-              <div className="mt-2.5 pt-2.5 border-t border-current/20 text-xs sm:text-[13.5px] font-semibold">
+              <div className="mt-2.5 pt-2.5 border-t border-current/20 text-xs md:text-[13.5px] font-semibold">
                 {qualifyingMealCount < 2 ? (
                   <span>
                     Compare best &amp; worst once at least 2 meals reach {MIN_RATINGS} ratings each.
@@ -215,7 +215,7 @@ function PosterFace({
               <p className="font-display text-2xl sm:text-[1.9rem] leading-tight">
                 {total.statusText}
               </p>
-              <p className="mt-1 text-xs font-medium opacity-80">
+              <p className="mt-1 text-xs md:text-[13px] font-medium opacity-85">
                 No score shown until {MIN_RATINGS} ratings are recorded on this floor.
               </p>
             </div>
@@ -441,8 +441,8 @@ export function FloorVerdictSection({
       {/* Top quiet header row: disclaimer + Demo data switch (safely below fixed navbar) */}
       <div className="pointer-events-none absolute top-[calc(58px+env(safe-area-inset-top))] sm:top-[calc(76px+env(safe-area-inset-top))] inset-x-4 sm:inset-x-9 z-40 flex items-center justify-between gap-3">
         <p
-          className="text-[11px] sm:text-xs font-semibold leading-snug max-w-[30ch] sm:max-w-none"
-          style={{ color: currentFloor.posterUiColor, opacity: 0.92 }}
+          className="text-[13px] font-semibold leading-snug max-w-[30ch] sm:max-w-none"
+          style={{ color: currentFloor.posterUiColor, opacity: 0.96 }}
         >
           {RATING_DISCLAIMER}
         </p>
@@ -452,7 +452,7 @@ export function FloorVerdictSection({
           role="switch"
           aria-checked={demoMode}
           onClick={onToggleDemo}
-          className="pointer-events-auto flex items-center gap-2 min-h-[44px] px-3 py-2 bg-[#FBE7C2] text-[#4A0F12] text-[11px] sm:text-xs font-bold shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
+          className="pointer-events-auto flex items-center gap-2 min-h-[44px] px-3 py-2 bg-[#FBE7C2] text-[#4A0F12] text-xs md:text-[13px] font-bold shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
         >
           <span>Demo data</span>
           <span
@@ -478,7 +478,7 @@ export function FloorVerdictSection({
         className="tear-tab-left-edge absolute right-0 top-[52%] sm:top-1/2 -translate-y-1/2 z-40 flex items-center justify-center w-[44px] h-[104px] sm:h-[126px] bg-[#FBE7C2] text-[#4A0F12] shadow-[-4px_6px_16px_rgba(20,4,3,0.35)] hover:bg-[#FFF2D8] transition-transform hover:-translate-x-1 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#4A0F12]"
       >
         <span
-          className="text-[10.5px] sm:text-xs font-bold tracking-[0.04em] whitespace-nowrap"
+          className="text-xs md:text-[13px] font-bold tracking-[0.04em] whitespace-nowrap"
           style={{ writingMode: 'vertical-rl' }}
         >
           Tear it off
@@ -495,7 +495,7 @@ export function FloorVerdictSection({
           <div className="font-display text-2xl sm:text-[1.9rem] leading-none">
             {currentFloor.label}
           </div>
-          <p className="mt-1 text-xs sm:text-[13.5px] leading-snug opacity-90">
+          <p className="mt-1 text-xs md:text-[13.5px] leading-snug opacity-92">
             {!demoMode && syncState !== 'ready'
               ? syncState === 'loading'
                 ? 'Loading ratings…'

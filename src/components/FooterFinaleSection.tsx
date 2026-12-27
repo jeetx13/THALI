@@ -150,65 +150,66 @@ export function FooterFinaleSection({
           ))}
         </div>
 
-        {/* Desktop bar overlaid cleanly on the empty floor, left of the sparkle-covering bowl (x: 84%-98%) */}
-        <div
-          data-testid="footer-desktop-bar"
-          className="hidden lg:flex absolute left-0 bottom-0 items-end pl-[3.6%] pr-[1.8%] pb-[1.3%]"
-          style={{ width: '82.2%', height: '13.5%', zIndex: 40 }}
+      </div>
+
+      {/* Desktop bar positioned across the full sunlit floor, cleanly left of the corner bowl */}
+      <div
+        data-testid="footer-desktop-bar"
+        className="hidden lg:flex absolute inset-x-0 bottom-0 items-end justify-between gap-5 pl-7 pr-[max(17%,210px)] pb-3 z-40"
+        style={{ maxWidth: '1440px', marginInline: 'auto' }}
+      >
+        <p className="text-[28px] leading-[1.05] font-bold text-[#2F0D07] shrink-0">
+          Rate your meal.
+          <br />
+          Then see your
+          <br />
+          floor&apos;s verdict.
+        </p>
+
+        <nav
+          aria-label="Footer navigation"
+          className="grid grid-cols-3 gap-x-4 gap-y-0.5 text-[18px] leading-[1.2] font-semibold text-[#42180B] shrink-0"
         >
-          <div className="grid w-full grid-cols-[1.12fr_1.48fr_1.05fr_auto] items-center gap-[2.2%]">
-            <p className="text-[clamp(0.95rem,1.28vw,1.22rem)] leading-[1.18] font-bold text-[#2F0D07]">
-              Rate your meal.
-              <br />
-              Then see your floor&apos;s verdict.
-            </p>
-
-            <nav
-              aria-label="Footer navigation"
-              className="grid grid-cols-3 gap-x-4 gap-y-1 text-[clamp(0.75rem,0.9vw,0.86rem)] font-semibold text-[#42180B]"
-            >
-              {FOOTER_LINK_COLUMNS.map((col, colIdx) => (
-                <div key={colIdx} className="flex flex-col items-start gap-0.5">
-                  {col.map((link) => (
-                    <button
-                      key={link.label}
-                      type="button"
-                      onClick={() => onNavigate(link.target)}
-                      className="text-left whitespace-nowrap hover:text-[#A31B0A] hover:underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0F12]"
-                    >
-                      {link.label}
-                    </button>
-                  ))}
-                </div>
+          {FOOTER_LINK_COLUMNS.map((col, colIdx) => (
+            <div key={colIdx} className="flex flex-col items-start gap-0.5">
+              {col.map((link) => (
+                <button
+                  key={link.label}
+                  type="button"
+                  onClick={() => onNavigate(link.target)}
+                  className="text-left whitespace-nowrap hover:text-[#A31B0A] hover:underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0F12]"
+                >
+                  {link.label}
+                </button>
               ))}
-            </nav>
-
-            <div className="text-[clamp(0.72rem,0.86vw,0.82rem)] leading-snug text-[#42180B]">
-              <p className="font-bold text-[#2F0D07]">Open every day</p>
-              <p className="mt-0.5 tabular-nums whitespace-nowrap">
-                {timings.map((t, i) => (
-                  <span key={t.id}>
-                    {t.label} {t.window}
-                    {i < timings.length - 1 ? <br /> : null}
-                  </span>
-                ))}
-              </p>
             </div>
+          ))}
+        </nav>
 
-            <button
-              type="button"
-              data-testid="footer-rate-cta"
-              onClick={onRateTodaysMeal}
-              className="px-6 py-3 rounded-[10px] text-[clamp(0.84rem,1.0vw,0.94rem)] font-bold tracking-[0.01em] whitespace-nowrap text-[#FBE7C2] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0F12]"
-              style={{
-                backgroundColor: '#BF2413',
-                boxShadow: '0 6px 0 #6C1007, 0 12px 22px rgba(68, 22, 8, 0.28)',
-              }}
-            >
-              Rate today&apos;s meal
-            </button>
-          </div>
+        <div className="text-[18px] leading-[1.16] text-[#42180B] shrink-0">
+          <p className="font-bold text-[#2F0D07]">Open every day</p>
+          <p className="mt-0.5 tabular-nums whitespace-nowrap">
+            {timings.map((t, i) => (
+              <span key={t.id}>
+                {t.label} {t.window}
+                {i < timings.length - 1 ? <br /> : null}
+              </span>
+            ))}
+          </p>
         </div>
+
+        <button
+          type="button"
+          data-testid="footer-rate-cta"
+          onClick={onRateTodaysMeal}
+          className="px-5 py-3 rounded-[10px] text-[16px] font-bold tracking-[0.01em] whitespace-nowrap text-[#FBE7C2] shrink-0 transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0F12]"
+          style={{
+            backgroundColor: '#BF2413',
+            boxShadow: '0 6px 0 #6C1007, 0 12px 22px rgba(68, 22, 8, 0.28)',
+          }}
+        >
+          Rate today&apos;s meal
+        </button>
       </div>
 
       {/* Phone/tablet stacked text, links, timings, and button cleanly BELOW the uncropped 16:9 stage */}
@@ -219,7 +220,7 @@ export function FooterFinaleSection({
             'linear-gradient(180deg, #E8CA89 0%, #F0D495 28px, #F2D696 100%)',
         }}
       >
-        <p className="text-[19px] leading-[1.2] font-bold text-[#2F0D07]">
+        <p className="text-[22px] md:text-[28px] leading-[1.16] font-bold text-[#2F0D07]">
           Rate your meal.
           <br />
           Then see your floor&apos;s verdict.
@@ -227,7 +228,7 @@ export function FooterFinaleSection({
 
         <nav
           aria-label="Footer navigation"
-          className="grid grid-cols-3 gap-x-2 gap-y-0 text-[13.5px] font-semibold text-[#42180B]"
+          className="grid grid-cols-3 gap-x-2 gap-y-0 text-[16px] md:text-[18px] font-semibold text-[#42180B]"
         >
           {FOOTER_LINK_COLUMNS.map((col, colIdx) => (
             <div key={colIdx} className="flex flex-col items-start">
@@ -245,7 +246,7 @@ export function FooterFinaleSection({
           ))}
         </nav>
 
-        <div className="text-[13px] leading-snug text-[#42180B]">
+        <div className="text-[16px] md:text-[18px] leading-[1.3] text-[#42180B]">
           <p className="font-bold text-[#2F0D07]">Open every day</p>
           <p className="mt-0.5 tabular-nums">
             {timings.map((t, i) => (

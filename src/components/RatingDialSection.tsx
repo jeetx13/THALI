@@ -306,13 +306,13 @@ export function RatingDialSection({
 
       {/* Top row: Demo data toggle + SAMPLE marker */}
       <div className="relative z-20 max-w-[1280px] w-full mx-auto flex flex-wrap items-center justify-between gap-3 mb-6 md:mb-8">
-        <p className="text-xs sm:text-[13px] font-medium text-[#FBE7C2]/85 max-w-[48ch]">
+        <p className="text-[13px] font-semibold text-[#FBE7C2]/95 max-w-[48ch]">
           {RATING_DISCLAIMER}
         </p>
 
         <div className="flex items-center gap-3 shrink-0">
           {demoMode && (
-            <span className="px-2.5 py-1 bg-[#E39A0B] text-[#4A0F12] text-xs font-bold tracking-[0.06em] uppercase">
+            <span className="px-2.5 py-1 bg-[#E39A0B] text-[#4A0F12] text-xs md:text-[13px] font-bold tracking-[0.06em] uppercase">
               SAMPLE DATA
             </span>
           )}
@@ -321,7 +321,7 @@ export function RatingDialSection({
             role="switch"
             aria-checked={demoMode}
             onClick={onToggleDemo}
-            className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 bg-[#FBE7C2] text-[#4A0F12] text-xs font-bold tracking-[0.02em] shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
+            className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 bg-[#FBE7C2] text-[#4A0F12] text-xs md:text-[13px] font-bold tracking-[0.02em] shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
           >
             <span>Demo data</span>
             <span
@@ -379,13 +379,13 @@ export function RatingDialSection({
                 aria-label="Stamped RATED"
               >
                 <div className="flex flex-col items-center justify-center w-[98px] h-[98px] sm:w-[122px] sm:h-[122px] rounded-full border-2 border-[#FBE7C2]/70 px-2 text-center">
-                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.14em] text-[#FBE7C2]/80">
+                  <span className="text-[12px] md:text-[13px] font-bold uppercase tracking-[0.08em] text-[#FBE7C2]/90">
                     {formatShortIstDate(confirmation.record.dateIso)}
                   </span>
                   <span className="font-display text-[28px] sm:text-[35px] leading-none tracking-[0.04em] text-[#FBE7C2]">
                     RATED
                   </span>
-                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.12em] text-[#FBE7C2]/80 mt-0.5">
+                  <span className="text-[12px] md:text-[13px] font-bold uppercase tracking-[0.06em] text-[#FBE7C2]/90 mt-0.5">
                     {MEALS[confirmation.record.mealId].label}
                   </span>
                 </div>
@@ -399,7 +399,7 @@ export function RatingDialSection({
               <div className="flex items-start justify-between gap-4 pb-4 border-b-2 border-[#4A0F12]">
                 <BrandMark color="#360A0D" />
                 <div className="text-right">
-                  <div className="text-xs font-bold uppercase tracking-[0.06em] text-[#4A0F12]/70">
+                  <div className="text-xs md:text-[13px] font-bold uppercase tracking-[0.06em] text-[#4A0F12]/80">
                     Mess Slip
                   </div>
                   <div className="font-bold text-sm tabular-nums">
@@ -452,7 +452,7 @@ export function RatingDialSection({
               </dl>
 
               {confirmation.replaced && (
-                <p className="mt-3 text-xs font-bold text-[#8A1B10]">
+                <p className="mt-3 text-xs md:text-[13px] font-bold text-[#8A1B10]">
                   Replaced your earlier vote for this meal
                   {confirmation.previousFloorLabel
                     ? ` (previously on ${confirmation.previousFloorLabel})`
@@ -461,7 +461,7 @@ export function RatingDialSection({
                 </p>
               )}
 
-              <p className="mt-4 pt-3 border-t border-[#4A0F12]/15 text-xs leading-relaxed text-[#4A0F12]/75">
+              <p className="mt-4 pt-3 border-t border-[#4A0F12]/15 text-[13px] font-semibold leading-relaxed text-[#4A0F12]/90">
                 {RATING_DISCLAIMER}
               </p>
 
@@ -510,7 +510,7 @@ export function RatingDialSection({
             {syncState === 'loading' && (
               <p
                 role="status"
-                className="p-3 bg-[#0C4E33] border border-[#FBE7C2]/30 text-[#FBE7C2] text-xs font-semibold"
+                className="p-3 bg-[#0C4E33] border border-[#FBE7C2]/30 text-[#FBE7C2] text-xs md:text-[13px] font-semibold"
               >
                 Loading live shared ratings ({RATINGS_WINDOW_LABEL.toLowerCase()})…
               </p>
@@ -519,7 +519,7 @@ export function RatingDialSection({
             {syncState === 'offline' && (
               <p
                 role="alert"
-                className="p-3 bg-[#BF2413] text-[#FBE7C2] text-xs font-bold shadow-[0_3px_0_#32090B]"
+                className="p-3 bg-[#BF2413] text-[#FBE7C2] text-xs md:text-[13px] font-bold shadow-[0_3px_0_#32090B]"
               >
                 {syncError ?? 'You are offline. Rating submission is paused until you reconnect.'}
               </p>
@@ -528,14 +528,14 @@ export function RatingDialSection({
             {syncState === 'error' && (
               <div
                 role="alert"
-                className="p-3 bg-[#BF2413] text-[#FBE7C2] text-xs font-bold shadow-[0_3px_0_#32090B] flex items-center justify-between gap-3"
+                className="p-3 bg-[#BF2413] text-[#FBE7C2] text-xs md:text-[13px] font-bold shadow-[0_3px_0_#32090B] flex items-center justify-between gap-3"
               >
                 <span>{syncError ?? 'Could not reach shared ratings right now.'}</span>
                 {onRetryAuth && (
                   <button
                     type="button"
                     onClick={onRetryAuth}
-                    className="px-2.5 py-1 bg-[#FBE7C2] text-[#4A0F12] text-[11px] font-bold uppercase tracking-[0.04em] hover:bg-[#FFF2D8] transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
+                    className="px-2.5 py-1 bg-[#FBE7C2] text-[#4A0F12] text-xs md:text-[13px] font-bold uppercase tracking-[0.04em] hover:bg-[#FFF2D8] transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
                   >
                     Retry
                   </button>
@@ -545,7 +545,7 @@ export function RatingDialSection({
 
             {/* Floor picker */}
             <fieldset>
-              <legend className="text-xs font-bold uppercase tracking-[0.06em] text-[#FBE7C2]/85 mb-2">
+              <legend className="text-xs md:text-[13px] font-bold uppercase tracking-[0.06em] text-[#FBE7C2]/90 mb-2">
                 Your floor — {selectedFloor.label}
               </legend>
               <div className="grid grid-cols-5 gap-2">
@@ -572,7 +572,7 @@ export function RatingDialSection({
 
             {/* Day selector (this week in Asia/Kolkata) */}
             <fieldset>
-              <legend className="text-xs font-bold uppercase tracking-[0.06em] text-[#FBE7C2]/85 mb-2">
+              <legend className="text-xs md:text-[13px] font-bold uppercase tracking-[0.06em] text-[#FBE7C2]/90 mb-2">
                 This week (Asia/Kolkata)
               </legend>
               <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
@@ -585,16 +585,16 @@ export function RatingDialSection({
                       disabled={!day.hasStarted}
                       onClick={() => handleSelectDay(day.dateIso)}
                       aria-label={`${day.dayLabel} ${day.shortDate}${day.hasStarted ? '' : ' (upcoming)'}`}
-                      className={`py-2 text-center text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2] ${
+                      className={`py-2 text-center text-xs md:text-[13px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2] ${
                         !day.hasStarted
-                          ? 'bg-[#093A26]/60 text-[#FBE7C2]/60 cursor-not-allowed'
+                          ? 'bg-[#093A26]/60 text-[#FBE7C2]/65 cursor-not-allowed'
                           : active
                             ? 'bg-[#FBE7C2] text-[#4A0F12] shadow-[0_3px_0_#32090B]'
                             : 'bg-[#0C4E33] text-[#FBE7C2] hover:bg-[#0F5E3E]'
                       }`}
                     >
                       <span className="block leading-tight">{day.dayLabel}</span>
-                      <span className="block text-[10px] opacity-80 leading-tight mt-0.5">
+                      <span className="block text-[12px] md:text-[13px] opacity-85 leading-tight mt-0.5">
                         {day.shortDate.split(' ')[0]}
                       </span>
                     </button>
@@ -605,7 +605,7 @@ export function RatingDialSection({
 
             {/* Meal selector for selected day */}
             <fieldset>
-              <legend className="text-xs font-bold uppercase tracking-[0.06em] text-[#FBE7C2]/85 mb-2">
+              <legend className="text-xs md:text-[13px] font-bold uppercase tracking-[0.06em] text-[#FBE7C2]/90 mb-2">
                 Meal on {formatShortIstDate(selectedDateIso)}
               </legend>
               <div className="grid grid-cols-3 gap-2">
@@ -623,17 +623,17 @@ export function RatingDialSection({
                       }}
                       className={`relative py-2.5 px-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2] ${
                         !slot.started
-                          ? 'bg-[#093A26]/60 text-[#FBE7C2]/60 cursor-not-allowed'
+                          ? 'bg-[#093A26]/60 text-[#FBE7C2]/65 cursor-not-allowed'
                           : active
                             ? 'bg-[#FBE7C2] text-[#4A0F12] shadow-[0_4px_0_#32090B]'
                             : 'bg-[#0C4E33] text-[#FBE7C2] hover:bg-[#0F5E3E]'
                       }`}
                     >
-                      <span className="flex items-center justify-between gap-1 text-xs sm:text-[13px] font-bold">
+                      <span className="flex items-center justify-between gap-1 text-xs md:text-[13px] font-bold">
                         <span>{slot.mealLabel}</span>
                         {!slot.started && <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />}
                       </span>
-                      <span className="block text-[10px] opacity-75 mt-0.5">
+                      <span className="block text-[12px] md:text-[13px] opacity-85 mt-0.5">
                         {!slot.started
                           ? slot.startTextIst
                           : alreadyVoted
@@ -647,7 +647,7 @@ export function RatingDialSection({
             </fieldset>
 
             {existingVote && (
-              <p className="text-xs font-semibold text-[#FFE0A3]">
+              <p className="text-xs md:text-[13px] font-semibold text-[#FFE0A3]">
                 You already rated {activeSlot.mealLabel} on {formatShortIstDate(activeSlot.dateIso)}{' '}
                 ({existingVote.score}/5 on{' '}
                 {FLOORS.find((f) => f.id === existingVote.floorId)?.label}). Submitting replaces
@@ -786,7 +786,7 @@ export function RatingDialSection({
                   textAnchor="middle"
                   fill="#BF2413"
                   fontFamily="Lilita One, sans-serif"
-                  fontSize="12"
+                  fontSize="13"
                   letterSpacing="1"
                 >
                   THALI
@@ -822,7 +822,7 @@ export function RatingDialSection({
 
             {/* 1..5 tactile rating buttons */}
             <fieldset>
-              <legend className="text-xs font-bold uppercase tracking-[0.06em] text-[#FBE7C2]/85 mb-2">
+              <legend className="text-xs md:text-[13px] font-bold uppercase tracking-[0.06em] text-[#FBE7C2]/90 mb-2">
                 Score
               </legend>
               <div className="grid grid-cols-5 gap-2">
@@ -850,7 +850,7 @@ export function RatingDialSection({
             {formError && (
               <p
                 role="alert"
-                className="p-3 bg-[#BF2413] text-[#FBE7C2] text-xs font-bold shadow-[0_3px_0_#32090B]"
+                className="p-3 bg-[#BF2413] text-[#FBE7C2] text-xs md:text-[13px] font-bold shadow-[0_3px_0_#32090B]"
               >
                 {formError}
               </p>
@@ -874,7 +874,7 @@ export function RatingDialSection({
                       : 'Stamp rating'}
             </button>
 
-            <p className="text-xs text-[#FBE7C2]/80">
+            <p className="text-xs md:text-[13px] text-[#FBE7C2]/88">
               Minimum {MIN_RATINGS} ratings needed before any score or floor average appears.
             </p>
           </div>

@@ -258,7 +258,7 @@ export function DishRangeSection({
           Dish Range
         </h2>
         <span
-          className="text-[11px] sm:text-[12.5px] font-semibold opacity-90 whitespace-nowrap"
+          className="text-[12px] md:text-[13.5px] font-semibold opacity-90 whitespace-nowrap"
           style={{ color: theme.captionColor }}
         >
           {dishes.length} unique dishes<span className="hidden sm:inline"> this week</span>
@@ -317,7 +317,7 @@ export function DishRangeSection({
         </div>
 
         <p
-          className="hidden md:block text-[12px] font-semibold opacity-85 whitespace-nowrap"
+          className="hidden md:block text-[13px] font-semibold opacity-85 whitespace-nowrap"
           style={{ color: theme.captionColor }}
         >
           Swipe, scroll sideways, or use arrow keys
@@ -407,7 +407,7 @@ export function DishRangeSection({
             <span
               data-testid="range-page-counter"
               aria-live="polite"
-              className="text-[12.5px] sm:text-[13.5px] font-bold tabular-nums whitespace-nowrap"
+              className="text-[12px] md:text-[13.5px] font-bold tabular-nums whitespace-nowrap"
             >
               {pageIndex + 1} / {pageCount}
             </span>
@@ -477,19 +477,26 @@ function DishPagerCard({
               />
               <span
                 data-testid="veg-thali-ai-pill"
-                className="absolute z-10 inline-flex items-center justify-center rounded-full bg-[#FBE7C2] text-[#4A0F12] border border-[#4A0F12]/25 font-sans font-bold tracking-[0.02em] leading-none whitespace-nowrap shadow-[0_2px_6px_rgba(20,6,4,0.24)] select-none"
-                style={{
-                  left: '89.5%',
-                  top: '80.5%',
-                  transform: 'translateX(-50%)',
-                  fontSize: 'clamp(5.5px, 0.62vw, 8px)',
-                  padding: '2px 5px',
-                  minWidth: '8.5%',
-                  minHeight: '7.5%',
-                }}
+                className="absolute z-10 inline-flex items-center justify-center rounded-full bg-[#FBE7C2] text-[#4A0F12] border border-[#4A0F12]/25 font-sans font-bold tracking-[0.02em] leading-none whitespace-nowrap shadow-[0_2px_6px_rgba(20,6,4,0.24)] select-none text-[12px] md:text-[13px] px-1.5 py-0.5 right-0 bottom-0"
               >
                 AI image
               </span>
+            </div>
+          ) : photo.clipPath ? (
+            <div
+              className={`w-full h-full max-w-full max-h-full flex items-center justify-center pointer-events-none select-none transition-transform duration-300 ${getUnifiedImageScale(photo)}`}
+              style={{ filter: 'drop-shadow(0 8px 12px rgba(24,8,4,0.22))' }}
+            >
+              <img
+                src={photo.src}
+                alt={photo.alt}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                draggable={false}
+                className="block w-full h-full max-w-full max-h-full object-contain select-none pointer-events-none"
+                style={{ clipPath: photo.clipPath }}
+              />
             </div>
           ) : (
             <img
@@ -500,10 +507,7 @@ function DishPagerCard({
               referrerPolicy="no-referrer"
               draggable={false}
               className={`block w-full h-full max-w-full max-h-full object-contain select-none pointer-events-none transition-transform duration-300 ${getUnifiedImageScale(photo)}`}
-              style={{
-                filter: 'drop-shadow(0 10px 14px rgba(24,8,4,0.24))',
-                ...(photo.clipPath ? { clipPath: photo.clipPath } : {}),
-              }}
+              style={{ filter: 'drop-shadow(0 10px 14px rgba(24,8,4,0.24))' }}
             />
           )
         ) : (
@@ -518,7 +522,7 @@ function DishPagerCard({
             {dish.name}
           </span>
           <span
-            className="mt-0.5 block text-[10px] sm:text-[11.5px] md:text-[12px] font-semibold leading-snug break-words"
+            className="mt-0.5 block text-[12px] md:text-[14px] font-semibold leading-snug break-words"
             style={{ color: palette.mutedColor }}
           >
             {dish.daysLabel}

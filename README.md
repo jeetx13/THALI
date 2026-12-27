@@ -5,7 +5,7 @@ This week's hostel mess menu, rated by your floor.
 ## Features
 - Breakfast, lunch and dinner hero that lists today's dishes (India time)
 - Weekly menu book with page turns by swipe, arrows, day tabs or keyboard
-- Dish range for each meal, with photo or text-only cards
+- Dish range for each meal, with photo cards
 - 1 to 5 rating dial for any started meal this week
 - Floor verdict posters for Ground, 1st, 2nd, 3rd floor and Terrace
 - Demo data switch, off by default, with clearly marked sample ratings

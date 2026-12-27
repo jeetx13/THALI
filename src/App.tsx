@@ -542,18 +542,18 @@ export default function App() {
           swipeStartX.current = null;
           swipeStartY.current = null;
         }}
-        className="relative min-h-[100dvh] w-full flex flex-col justify-between overflow-hidden wall-transition pt-[calc(58px+env(safe-area-inset-top))] md:pt-[calc(68px+env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 md:pb-8 touch-pan-y"
+        className="relative min-h-[100svh] w-full flex flex-col justify-between overflow-hidden wall-transition pt-[calc(58px+env(safe-area-inset-top))] md:pt-[calc(68px+env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-6 md:pb-8 touch-pan-y"
         style={{ backgroundColor: activeMeal.wallColor }}
         aria-label={`${activeMeal.label} mess menu`}
       >
         <WallAtmosphere meal={activeMeal} />
 
         {/* Center stage: Giant display headline BEHIND layered transparent food cut-outs */}
-        <section className="relative flex-1 flex flex-col justify-end md:justify-center items-center w-full px-2 sm:px-6 overflow-visible pb-2 md:pb-0">
+        <section className="relative flex-1 flex flex-col justify-end md:justify-center items-center w-full px-2 sm:px-6 overflow-visible pb-1 md:pb-0">
           {/* Giant display headline behind food */}
           <div
             ref={headlineRef}
-            className="pointer-events-none absolute inset-x-0 top-[7%] sm:top-[6%] md:top-[12%] z-10 flex flex-col items-center justify-start md:justify-center text-center leading-none"
+            className="pointer-events-none absolute inset-x-0 top-1 sm:top-[3%] md:top-[12%] z-10 flex flex-col items-center justify-start md:justify-center text-center leading-none"
           >
             <h1 className="sr-only">{activeMeal.label} mess menu</h1>
 
@@ -573,15 +573,15 @@ export default function App() {
               style={{ color: activeMeal.headlineColor }}
             >
               {activeMeal.mobileTitleLines.map((line) => (
-                <span key={line} className="text-[28vw] leading-[0.83]">
+                <span key={line} className="text-[22vw] sm:text-[25vw] leading-[0.82]">
                   {line}
                 </span>
               ))}
             </span>
           </div>
 
-          {/* Layered transparent PNG cut-out composition overlapping lower half of the headline */}
-          <div className="relative z-20 w-full mt-[14vh] md:mt-[18vh] flex items-end justify-center">
+          {/* Layered transparent cut-out composition overlapping lower half of the headline */}
+          <div className="relative z-20 w-full mt-[11vh] sm:mt-[12vh] md:mt-[clamp(64px,13vh,160px)] flex items-end justify-center">
             <FoodComposition
               meal={activeMeal}
               reducedMotion={reducedMotion}
@@ -612,8 +612,8 @@ export default function App() {
                 {todayMealDishesText}
               </p>
               <span
-                className="mt-1 inline-block text-[10.5px] font-semibold uppercase tracking-[0.06em] opacity-80"
-                style={{ color: activeMeal.uiMutedColor }}
+                className="mt-1 inline-block text-[13px] font-semibold uppercase tracking-[0.06em]"
+                style={{ color: activeMeal.uiColor, opacity: 0.94 }}
               >
                 Illustrative images
               </span>
@@ -694,7 +694,7 @@ export default function App() {
                   ) : heroMealSummary.hasEnough && heroMealSummary.average !== null ? (
                     <span className="flex flex-col items-end">
                       {demoMode && (
-                        <span className="px-1.5 py-0.5 mb-0.5 bg-[#360A0D] text-[#FBE7C2] text-[10px] font-bold tracking-[0.06em] uppercase">
+                        <span className="px-1.5 py-0.5 mb-0.5 bg-[#360A0D] text-[#FBE7C2] text-[13px] font-bold tracking-[0.06em] uppercase">
                           SAMPLE DATA
                         </span>
                       )}
@@ -709,8 +709,8 @@ export default function App() {
                         </span>
                       </span>
                       <span
-                        className="text-[10px] font-semibold uppercase tracking-[0.05em] opacity-80"
-                        style={{ color: activeMeal.uiMutedColor }}
+                        className="text-[13px] font-semibold uppercase tracking-[0.05em]"
+                        style={{ color: activeMeal.uiColor, opacity: 0.92 }}
                       >
                         {RATINGS_WINDOW_LABEL}
                       </span>
@@ -732,8 +732,8 @@ export default function App() {
                 </button>
               </div>
               <p
-                className="text-[11px] leading-snug text-right max-w-[44ch]"
-                style={{ color: activeMeal.uiMutedColor }}
+                className="text-[13px] font-semibold leading-snug text-right max-w-[44ch]"
+                style={{ color: activeMeal.uiColor, opacity: 0.94 }}
               >
                 {RATING_DISCLAIMER}
               </p>
@@ -741,21 +741,21 @@ export default function App() {
           </div>
 
           {/* Phone layout (360x640 optimized): thumb-friendly stacked bottom controls */}
-          <div className="flex md:hidden flex-col gap-2.5 w-full">
-            <div className="flex items-end justify-between gap-2.5">
+          <div className="flex md:hidden flex-col gap-1.5 w-full">
+            <div className="flex items-end justify-between gap-2">
               <div className="min-w-0 flex-1 pr-1">
-                <div className="font-display text-[2.15rem] leading-[0.88] tabular-nums">
+                <div className="font-display text-[2rem] leading-[0.88] tabular-nums">
                   {activeMeal.servingTimeBig}
                 </div>
                 <p
-                  className="mt-1 text-[11.5px] leading-[1.26] font-medium"
+                  className="mt-0.5 text-[12px] leading-[1.24] font-medium"
                   style={{ color: activeMeal.uiMutedColor }}
                 >
                   {todayMealDishesText}
                 </p>
                 <span
-                  className="mt-0.5 inline-block text-[9.5px] font-semibold uppercase tracking-[0.05em] opacity-80"
-                  style={{ color: activeMeal.uiMutedColor }}
+                  className="mt-0.5 inline-block text-[13px] font-semibold uppercase tracking-[0.04em]"
+                  style={{ color: activeMeal.uiColor, opacity: 0.94 }}
                 >
                   Illustrative images
                 </span>
@@ -764,17 +764,17 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => jumpToVerdictFor()}
-                className="flex flex-col items-end justify-end shrink-0 min-h-[44px] min-w-[44px] max-w-[168px] text-right focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="flex flex-col items-end justify-end shrink-0 min-h-[44px] min-w-[44px] max-w-[152px] text-right focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ outlineColor: activeMeal.uiColor }}
               >
                 {!demoMode && syncState !== 'ready' ? (
-                  <span className="text-[11px] font-bold leading-tight text-balance">
+                  <span className="text-[12px] font-bold leading-tight text-balance">
                     {heroStatusText}
                   </span>
                 ) : heroMealSummary.hasEnough && heroMealSummary.average !== null ? (
                   <>
                     {demoMode && (
-                      <span className="px-1.5 py-0.5 mb-0.5 bg-[#360A0D] text-[#FBE7C2] text-[9px] font-bold tracking-[0.05em] uppercase">
+                      <span className="px-1.5 py-0.5 mb-0.5 bg-[#360A0D] text-[#FBE7C2] text-[12px] font-bold tracking-[0.05em] uppercase">
                         SAMPLE DATA
                       </span>
                     )}
@@ -789,14 +789,14 @@ export default function App() {
                       </span>
                     </span>
                     <span
-                      className="text-[9.5px] font-semibold uppercase tracking-[0.05em] opacity-80"
-                      style={{ color: activeMeal.uiMutedColor }}
+                      className="text-[12px] font-semibold uppercase tracking-[0.04em]"
+                      style={{ color: activeMeal.uiColor, opacity: 0.92 }}
                     >
                       {RATINGS_WINDOW_LABEL}
                     </span>
                   </>
                 ) : (
-                  <span className="text-[11px] font-bold leading-tight text-balance">
+                  <span className="text-[12px] font-bold leading-tight text-balance">
                     {heroMealSummary.statusText}
                   </span>
                 )}
@@ -804,8 +804,8 @@ export default function App() {
             </div>
 
             <p
-              className="text-[10.5px] leading-snug"
-              style={{ color: activeMeal.uiMutedColor }}
+              className="text-[13px] font-semibold leading-snug"
+              style={{ color: activeMeal.uiColor, opacity: 0.94 }}
             >
               {RATING_DISCLAIMER}
             </p>

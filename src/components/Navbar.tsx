@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Star } from 'lucide-react';
 import { MEAL_ORDER, MEALS, type MealId } from '../data/menu';
 import { BrandMark } from './BrandMark';
@@ -31,15 +32,54 @@ export function Navbar({
   onResetHome,
   hideLogo = false,
 }: NavbarProps) {
+  const [isScrolled, setIsScrolled] = useState<boolean>(false);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const isLunchHero = activeSection === 'hero' && activeMealId === 'lunch';
   const activeTicketBg = isLunchHero ? '#7D1209' : '#BF2413';
 
+  const backdropTint = (() => {
+    if (activeSection === 'footer') return 'rgba(199, 164, 102, 0.72)';
+    if (activeSection === 'menu') return 'rgba(72, 42, 18, 0.72)';
+    if (activeSection === 'rate') return 'rgba(13, 86, 56, 0.72)';
+    if (activeSection === 'range') {
+      if (logoColor === '#4A0F12') return 'rgba(227, 154, 11, 0.74)';
+      return 'rgba(74, 15, 18, 0.54)';
+    }
+    if (activeSection === 'verdict') {
+      return logoColor === '#4A0F12' ? 'rgba(235, 188, 72, 0.72)' : 'rgba(34, 8, 8, 0.58)';
+    }
+    if (activeMealId === 'breakfast') return 'rgba(227, 154, 11, 0.72)';
+    if (activeMealId === 'dinner') return 'rgba(23, 102, 140, 0.72)';
+    return 'rgba(155, 28, 16, 0.72)';
+  })();
+
   return (
     <header className="fixed top-0 inset-x-0 z-40 pointer-events-none pt-[env(safe-area-inset-top)]">
-      {/* Brushed steel hanging bar */}
-      <div className="steel-rail h-[6px] w-full" aria-hidden="true" />
+      {/* Soft translucent blurred backdrop revealed only after scrolling */}
+      <div
+        aria-hidden="true"
+        data-testid="nav-scroll-backdrop"
+        className={`pointer-events-none absolute inset-x-0 top-0 h-[calc(64px+env(safe-area-inset-top))] md:h-[calc(76px+env(safe-area-inset-top))] backdrop-blur-md transition-opacity duration-300 ${
+          isScrolled ? 'opacity-100' : 'opacity-0'
+        }`}
+        style={{
+          background: `linear-gradient(180deg, ${backdropTint} 0%, ${backdropTint} 68%, transparent 100%)`,
+          WebkitMaskImage: 'linear-gradient(to bottom, black 64%, transparent 100%)',
+          maskImage: 'linear-gradient(to bottom, black 64%, transparent 100%)',
+        }}
+      />
 
-      <div className="relative flex items-start justify-between gap-2 sm:gap-4 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-7">
+      {/* Brushed steel hanging bar */}
+      <div className="relative z-10 steel-rail h-[6px] w-full" aria-hidden="true" />
+
+      <div className="relative z-10 flex items-start justify-between gap-2 sm:gap-4 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-7">
         {/* Left: THALI brand mark */}
         <button
           type="button"

@@ -154,7 +154,7 @@ export function FoodComposition({
       key={meal.id}
       data-testid="food-stage"
       data-meal={meal.id}
-      className="relative w-full md:w-[74vw] max-w-[1100px] h-[36vh] min-h-[215px] max-h-[380px] md:h-[46vh] md:min-h-[330px] md:max-h-[430px] mx-auto select-none pointer-events-none"
+      className="relative w-full md:w-[74vw] max-w-[1100px] h-[30vh] min-h-[175px] max-h-[340px] sm:h-[34vh] md:h-[44vh] md:min-h-[250px] md:max-h-[430px] mx-auto select-none pointer-events-none"
     >
       {meal.items.map((item, idx) => {
         const placement = isDesktop ? item.desktop : item.mobile;
