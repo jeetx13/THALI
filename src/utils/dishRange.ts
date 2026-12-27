@@ -410,6 +410,21 @@ export function getExtraGridColumnCount(extraCount: number): 3 | 4 {
   return 4;
 }
 
+export const MOBILE_RANGE_PAGE_SIZE = 6;
+
+/** Splits a meal's unique dishes into fixed-size pages (default 6 per 2×3 mobile grid). */
+export function paginateDishesForMobile<T>(
+  dishes: T[],
+  pageSize: number = MOBILE_RANGE_PAGE_SIZE,
+): T[][] {
+  const safeSize = Math.max(1, Math.floor(pageSize));
+  const pages: T[][] = [];
+  for (let i = 0; i < dishes.length; i += safeSize) {
+    pages.push(dishes.slice(i, i + safeSize));
+  }
+  return pages;
+}
+
 export function getMealTabThumbnail(mealId: MealId): DishPhotoRef {
   return {
     src: MEALS[mealId].heroStampSrc,

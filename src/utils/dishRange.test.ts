@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WEEKLY_MENU, type MealId } from '../data/menu';
 import {
+  MOBILE_RANGE_PAGE_SIZE,
   RANGE_TAB_THEMES,
   getExtraGridColumnCount,
   getUniqueDishesForMeal,
+  paginateDishesForMobile,
 } from './dishRange';
 
 test('getUniqueDishesForMeal lists every menu.ts dish strictly once per meal', () => {
@@ -81,4 +83,21 @@ test('all three tabs use distinct wall colors and distinct bento layouts', () =>
   const themes = Object.values(RANGE_TAB_THEMES);
   assert.equal(new Set(themes.map((t) => t.wallColor)).size, 3);
   assert.equal(new Set(themes.map((t) => t.bentoVariant)).size, 3);
+});
+
+test('paginateDishesForMobile splits dishes into 6-card pages preserving order', () => {
+  assert.equal(MOBILE_RANGE_PAGE_SIZE, 6);
+  const meals: MealId[] = ['breakfast', 'lunch', 'dinner'];
+  for (const mealId of meals) {
+    const all = getUniqueDishesForMeal(mealId);
+    const pages = paginateDishesForMobile(all);
+    assert.ok(pages.length >= 1);
+    assert.deepEqual(pages.flat().map((d) => d.key), all.map((d) => d.key));
+    for (let i = 0; i < pages.length - 1; i++) {
+      assert.equal(pages[i].length, 6);
+    }
+    assert.ok(pages[pages.length - 1].length >= 1 && pages[pages.length - 1].length <= 6);
+  }
+  assert.deepEqual(paginateDishesForMobile([]), []);
+  assert.deepEqual(paginateDishesForMobile([1, 2, 3, 4, 5, 6, 7]), [[1, 2, 3, 4, 5, 6], [7]]);
 });
