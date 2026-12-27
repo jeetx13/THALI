@@ -44,37 +44,59 @@ export function Navbar({
   const isLunchHero = activeSection === 'hero' && activeMealId === 'lunch';
   const activeTicketBg = isLunchHero ? '#7D1209' : '#BF2413';
 
-  const backdropTint = (() => {
-    if (activeSection === 'footer') return 'rgba(199, 164, 102, 0.72)';
-    if (activeSection === 'menu') return 'rgba(72, 42, 18, 0.72)';
-    if (activeSection === 'rate') return 'rgba(13, 86, 56, 0.72)';
+  const backdropRgb = (() => {
+    if (activeSection === 'footer') return '199, 164, 102';
+    if (activeSection === 'menu') return '72, 42, 18';
+    if (activeSection === 'rate') return '13, 86, 56';
     if (activeSection === 'range') {
-      if (logoColor === '#4A0F12') return 'rgba(227, 154, 11, 0.74)';
-      return 'rgba(74, 15, 18, 0.54)';
+      if (logoColor === '#4A0F12') return '227, 154, 11';
+      return '74, 15, 18';
     }
     if (activeSection === 'verdict') {
-      return logoColor === '#4A0F12' ? 'rgba(235, 188, 72, 0.72)' : 'rgba(34, 8, 8, 0.58)';
+      return logoColor === '#4A0F12' ? '235, 188, 72' : '34, 8, 8';
     }
-    if (activeMealId === 'breakfast') return 'rgba(227, 154, 11, 0.72)';
-    if (activeMealId === 'dinner') return 'rgba(23, 102, 140, 0.72)';
-    return 'rgba(155, 28, 16, 0.72)';
+    if (activeMealId === 'breakfast') return '227, 154, 11';
+    if (activeMealId === 'dinner') return '23, 102, 140';
+    return '155, 28, 16';
   })();
+
+  const backdropTint = (() => {
+    if (activeSection === 'range') {
+      return logoColor === '#4A0F12' ? `rgba(${backdropRgb}, 0.74)` : `rgba(${backdropRgb}, 0.54)`;
+    }
+    if (activeSection === 'verdict') {
+      return logoColor === '#4A0F12' ? `rgba(${backdropRgb}, 0.72)` : `rgba(${backdropRgb}, 0.58)`;
+    }
+    return `rgba(${backdropRgb}, 0.72)`;
+  })();
+
+  const backdropSolid = `rgb(${backdropRgb})`;
 
   return (
     <header className="fixed top-0 inset-x-0 z-40 pointer-events-none pt-[env(safe-area-inset-top)]">
-      {/* Soft translucent blurred backdrop revealed only after scrolling */}
+      {/* Scroll backdrop: solid behind logo and tickets on phones; soft translucent blur on tablet/desktop */}
       <div
         aria-hidden="true"
         data-testid="nav-scroll-backdrop"
-        className={`pointer-events-none absolute inset-x-0 top-0 h-[calc(64px+env(safe-area-inset-top))] md:h-[calc(76px+env(safe-area-inset-top))] backdrop-blur-md transition-opacity duration-300 ${
+        className={`pointer-events-none absolute inset-x-0 top-0 h-[calc(66px+env(safe-area-inset-top))] sm:h-[calc(64px+env(safe-area-inset-top))] md:h-[calc(76px+env(safe-area-inset-top))] transition-opacity duration-300 ${
           isScrolled ? 'opacity-100' : 'opacity-0'
         }`}
-        style={{
-          background: `linear-gradient(180deg, ${backdropTint} 0%, ${backdropTint} 68%, transparent 100%)`,
-          WebkitMaskImage: 'linear-gradient(to bottom, black 64%, transparent 100%)',
-          maskImage: 'linear-gradient(to bottom, black 64%, transparent 100%)',
-        }}
-      />
+      >
+        <div
+          className="h-full w-full sm:hidden"
+          style={{
+            background: `linear-gradient(180deg, ${backdropSolid} 0%, ${backdropSolid} calc(54px + env(safe-area-inset-top)), transparent 100%)`,
+          }}
+        />
+        <div
+          className="hidden sm:block h-full w-full backdrop-blur-md"
+          style={{
+            background: `linear-gradient(180deg, ${backdropTint} 0%, ${backdropTint} 68%, transparent 100%)`,
+            WebkitMaskImage: 'linear-gradient(to bottom, black 64%, transparent 100%)',
+            maskImage: 'linear-gradient(to bottom, black 64%, transparent 100%)',
+          }}
+        />
+      </div>
 
       {/* Brushed steel hanging bar */}
       <div className="relative z-10 steel-rail h-[6px] w-full" aria-hidden="true" />
