@@ -6,7 +6,6 @@ import {
   MEAL_ORDER,
   MEALS,
   RATING_DISCLAIMER,
-  SAMPLE_RATINGS,
   WEEKLY_MENU,
   type MealId,
   type RatingRecord,
@@ -14,6 +13,7 @@ import {
 } from './data/menu';
 import { getTodayDayIndexIst } from './utils/menuBook';
 import {
+  BE_FIRST_TO_RATE_TEXT,
   classifyFirebaseError,
   computeAllFloorVerdicts,
   computeMealSummary,
@@ -30,7 +30,7 @@ import {
   type RatingsSyncState,
 } from './utils/ratings';
 import { WallAtmosphere } from './components/WallAtmosphere';
-import { Preloader } from './components/Preloader';
+import { Preloader, PRELOADER_SEEN_KEY } from './components/Preloader';
 import { Navbar, type ActiveSection } from './components/Navbar';
 import { FoodComposition } from './components/FoodComposition';
 
@@ -72,10 +72,15 @@ export default function App() {
     if (typeof window === 'undefined') return false;
     const params = new URLSearchParams(window.location.search);
     if (params.get('autostart') === '1') return true;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    try {
+      return window.sessionStorage.getItem(PRELOADER_SEEN_KEY) === '1';
+    } catch {
+      return false;
+    }
   });
 
-  // Shared live Firestore ratings (never mix with demo data, never fall back to fake data)
+  // Shared live Firestore ratings
   const [now, setNow] = useState<Date>(() => new Date());
   const [authUid, setAuthUid] = useState<string | null>(null);
   const [authRetryKey, setAuthRetryKey] = useState<number>(0);
@@ -90,7 +95,6 @@ export default function App() {
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true,
   );
-  const [demoMode, setDemoMode] = useState<boolean>(false);
 
   const [activeMealId, setActiveMealId] = useState<MealId>('breakfast');
   const [activeRangeMealId, setActiveRangeMealId] = useState<MealId>('lunch');
@@ -123,18 +127,12 @@ export default function App() {
     [now],
   );
 
-  // Keep demo data strictly isolated from live Firestore ratings
-  const activeRecords: RatingRecord[] = useMemo(
-    () => (demoMode ? SAMPLE_RATINGS : sharedRatings),
-    [demoMode, sharedRatings],
-  );
-
   const heroMealSummary = useMemo(
-    () => computeMealSummary(activeRecords, activeMealId),
-    [activeRecords, activeMealId],
+    () => computeMealSummary(sharedRatings, activeMealId),
+    [sharedRatings, activeMealId],
   );
 
-  const heroStatusText = !demoMode && syncState !== 'ready'
+  const heroStatusText = syncState !== 'ready'
     ? syncState === 'loading'
       ? 'Loading ratings…'
       : syncState === 'offline'
@@ -143,8 +141,8 @@ export default function App() {
     : heroMealSummary.statusText;
 
   const floorVerdicts = useMemo(
-    () => computeAllFloorVerdicts(activeRecords),
-    [activeRecords],
+    () => computeAllFloorVerdicts(sharedRatings),
+    [sharedRatings],
   );
 
   const activeVerdictFloor =
@@ -687,17 +685,12 @@ export default function App() {
                   className="text-right hover:opacity-85 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-4"
                   style={{ outlineColor: activeMeal.uiColor }}
                 >
-                  {!demoMode && syncState !== 'ready' ? (
+                  {syncState !== 'ready' ? (
                     <span className="block text-[13px] font-bold leading-tight whitespace-nowrap">
                       {heroStatusText}
                     </span>
                   ) : heroMealSummary.hasEnough && heroMealSummary.average !== null ? (
                     <span className="flex flex-col items-end">
-                      {demoMode && (
-                        <span className="px-1.5 py-0.5 mb-0.5 bg-[#360A0D] text-[#FBE7C2] text-[13px] font-bold tracking-[0.06em] uppercase">
-                          SAMPLE DATA
-                        </span>
-                      )}
                       <span className="flex items-baseline gap-1.5 tabular-nums">
                         <Star
                           className="w-5 h-5 self-center -translate-y-[1px]"
@@ -716,8 +709,16 @@ export default function App() {
                       </span>
                     </span>
                   ) : (
-                    <span className="block text-[13px] font-bold leading-tight whitespace-nowrap">
-                      {heroMealSummary.statusText}
+                    <span className="flex flex-col items-end">
+                      <span className="block text-[13px] font-bold leading-tight whitespace-nowrap">
+                        {heroMealSummary.statusText}
+                      </span>
+                      <span
+                        className="block text-[13px] font-medium leading-tight whitespace-nowrap"
+                        style={{ color: activeMeal.uiColor, opacity: 0.9 }}
+                      >
+                        {BE_FIRST_TO_RATE_TEXT}
+                      </span>
                     </span>
                   )}
                 </button>
@@ -767,17 +768,12 @@ export default function App() {
                 className="flex flex-col items-end justify-end shrink-0 min-h-[44px] min-w-[44px] max-w-[152px] text-right focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ outlineColor: activeMeal.uiColor }}
               >
-                {!demoMode && syncState !== 'ready' ? (
+                {syncState !== 'ready' ? (
                   <span className="text-[12px] font-bold leading-tight text-balance">
                     {heroStatusText}
                   </span>
                 ) : heroMealSummary.hasEnough && heroMealSummary.average !== null ? (
                   <>
-                    {demoMode && (
-                      <span className="px-1.5 py-0.5 mb-0.5 bg-[#360A0D] text-[#FBE7C2] text-[12px] font-bold tracking-[0.05em] uppercase">
-                        SAMPLE DATA
-                      </span>
-                    )}
                     <span className="flex items-center gap-1 tabular-nums">
                       <Star
                         className="w-4 h-4"
@@ -796,8 +792,16 @@ export default function App() {
                     </span>
                   </>
                 ) : (
-                  <span className="text-[12px] font-bold leading-tight text-balance">
-                    {heroMealSummary.statusText}
+                  <span className="flex flex-col items-end">
+                    <span className="text-[12px] font-bold leading-tight text-balance">
+                      {heroMealSummary.statusText}
+                    </span>
+                    <span
+                      className="text-[12px] font-medium leading-tight text-balance"
+                      style={{ color: activeMeal.uiColor, opacity: 0.9 }}
+                    >
+                      {BE_FIRST_TO_RATE_TEXT}
+                    </span>
                   </span>
                 )}
               </button>
@@ -881,10 +885,8 @@ export default function App() {
       <Suspense fallback={<div className="min-h-[100dvh] wood-table-surface" aria-hidden="true" />}>
         <MenuBookSection
           now={now}
-          activeRecords={activeRecords}
+          activeRecords={sharedRatings}
           syncState={syncState}
-          demoMode={demoMode}
-          onToggleDemo={() => setDemoMode((prev) => !prev)}
           onRateMeal={(mealId) => jumpToRateFor(mealId)}
           reducedMotion={reducedMotion}
           isKeyboardActive={activeSection === 'menu'}
@@ -908,8 +910,6 @@ export default function App() {
           syncState={syncState}
           syncError={syncError}
           isSaving={isSaving}
-          demoMode={demoMode}
-          onToggleDemo={() => setDemoMode((prev) => !prev)}
           onRetryAuth={handleRetryAuth}
           preferredMealId={preferredRateMealId}
           rateRequestKey={rateRequestKey}
@@ -928,8 +928,6 @@ export default function App() {
           onChangeFloor={setActiveVerdictFloorId}
           syncState={syncState}
           syncError={syncError}
-          demoMode={demoMode}
-          onToggleDemo={() => setDemoMode((prev) => !prev)}
           onRetryAuth={handleRetryAuth}
           onRateFloor={(floorId) => jumpToRateFor(activeMealId, floorId)}
           reducedMotion={reducedMotion}

@@ -388,6 +388,8 @@ export function getLatestStartedSlotToday(now: Date): WeekMealSlot | null {
   return startedToday[startedToday.length - 1];
 }
 
+export const BE_FIRST_TO_RATE_TEXT = 'Be one of the first to rate';
+
 export function formatNotEnoughText(count: number): string {
   return `Not enough ratings yet (${count} of ${MIN_RATINGS})`;
 }

@@ -12,6 +12,7 @@ import {
   type RatingRecord,
 } from '../data/menu';
 import {
+  BE_FIRST_TO_RATE_TEXT,
   computeMealSummary,
   formatShortIstDate,
   getWeekMealSlots,
@@ -37,8 +38,6 @@ interface MenuBookSectionProps {
   now: Date;
   activeRecords: RatingRecord[];
   syncState: RatingsSyncState;
-  demoMode: boolean;
-  onToggleDemo: () => void;
   onRateMeal: (mealId: MealId) => void;
   reducedMotion: boolean;
   isKeyboardActive: boolean;
@@ -164,13 +163,11 @@ function RightSpreadPage({
   dayIndex,
   mealSummaries,
   syncState,
-  demoMode,
   onRateMeal,
 }: {
   dayIndex: number;
   mealSummaries: Record<MealId, ThresholdSummary>;
   syncState: RatingsSyncState;
-  demoMode: boolean;
   onRateMeal: (mealId: MealId) => void;
 }) {
   const day = WEEKLY_MENU[dayIndex];
@@ -185,17 +182,12 @@ function RightSpreadPage({
         borderRight: `6px solid ${theme.leftEdge}`,
       }}
     >
-      {/* Top row: subtitle + demo badge + page number */}
+      {/* Top row: subtitle + page number */}
       <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#4A0F12]/15">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-xs md:text-[13px] font-bold uppercase tracking-[0.05em] text-[#4A0F12]/80">
             {day.day} menu
           </span>
-          {demoMode && (
-            <span className="px-2 py-0.5 bg-[#E39A0B] text-[#4A0F12] text-xs md:text-[13px] font-bold uppercase tracking-[0.06em]">
-              SAMPLE DATA
-            </span>
-          )}
         </div>
         <span
           className="font-display text-2xl leading-none tabular-nums"
@@ -259,7 +251,7 @@ function RightSpreadPage({
 
                 {/* Rating readout matching exact threshold & labels as Hero & Floor Verdict */}
                 <div className="mt-1.5 flex items-center justify-between gap-2 flex-wrap">
-                  {!demoMode && syncState !== 'ready' ? (
+                  {syncState !== 'ready' ? (
                     <span className="text-xs md:text-[13px] font-bold text-[#7D1209]">
                       {syncState === 'loading'
                         ? 'Loading ratings…'
@@ -275,8 +267,11 @@ function RightSpreadPage({
                       </span>
                     </span>
                   ) : (
-                    <span className="text-xs md:text-[13px] font-bold text-[#7D1209]">
-                      {summary.statusText}
+                    <span className="text-xs md:text-[13px] text-[#7D1209]">
+                      <strong className="font-bold">{summary.statusText}</strong>
+                      <span className="block font-medium text-[#4A0F12]/85">
+                        {BE_FIRST_TO_RATE_TEXT}
+                      </span>
                     </span>
                   )}
 
@@ -308,7 +303,6 @@ function MobileSinglePage({
   isToday,
   mealSummaries,
   syncState,
-  demoMode,
   onRateMeal,
 }: {
   dayIndex: number;
@@ -316,7 +310,6 @@ function MobileSinglePage({
   isToday: boolean;
   mealSummaries: Record<MealId, ThresholdSummary>;
   syncState: RatingsSyncState;
-  demoMode: boolean;
   onRateMeal: (mealId: MealId) => void;
 }) {
   const day = WEEKLY_MENU[dayIndex];
@@ -388,14 +381,6 @@ function MobileSinglePage({
 
       {/* Meal rows */}
       <div className="flex-1 flex flex-col justify-between px-3.5 py-1.5 divide-y divide-[#4A0F12]/14">
-        {demoMode && (
-          <div className="pb-1.5">
-            <span className="inline-block px-2 py-0.5 bg-[#E39A0B] text-[#4A0F12] text-[12px] font-bold uppercase tracking-[0.05em]">
-              SAMPLE DATA
-            </span>
-          </div>
-        )}
-
         {MEAL_ORDER.map((mealId) => {
           const meal = MEALS[mealId];
           const dishes = day[mealId];
@@ -443,7 +428,7 @@ function MobileSinglePage({
                   {dishes.join(', ')}
                 </p>
                 <div className="mt-1">
-                  {!demoMode && syncState !== 'ready' ? (
+                  {syncState !== 'ready' ? (
                     <span className="text-[12px] font-bold text-[#7D1209]">
                       {syncState === 'loading'
                         ? 'Loading ratings…'
@@ -459,8 +444,11 @@ function MobileSinglePage({
                       </span>
                     </span>
                   ) : (
-                    <span className="text-[12px] font-bold text-[#7D1209]">
-                      {summary.statusText}
+                    <span className="text-[12px] text-[#7D1209]">
+                      <strong className="font-bold">{summary.statusText}</strong>
+                      <span className="block font-medium text-[#4A0F12]/85">
+                        {BE_FIRST_TO_RATE_TEXT}
+                      </span>
                     </span>
                   )}
                 </div>
@@ -487,8 +475,6 @@ export function MenuBookSection({
   now,
   activeRecords,
   syncState,
-  demoMode,
-  onToggleDemo,
   onRateMeal,
   reducedMotion,
   isKeyboardActive,
@@ -738,48 +724,17 @@ export function MenuBookSection({
         />
       </div>
 
-      {/* Top row: section title + Demo data switch (stays compact on mobile) */}
-      <div className="relative z-20 max-w-[1040px] w-full mx-auto flex items-center justify-between gap-2 sm:gap-3 mb-2.5 sm:mb-5">
-        <div className="min-w-0">
-          <h2
-            id="menu-book-heading"
-            className="font-display text-[1.45rem] sm:text-3xl leading-none text-[#FBE7C2]"
-          >
-            Menu Book
-          </h2>
-          <p className="hidden sm:block mt-1 text-[13px] font-medium text-[#FBE7C2]/85">
-            Swipe or drag a page sideways, or tap any day below.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5 shrink-0">
-          {demoMode && (
-            <span className="px-2.5 py-1 bg-[#E39A0B] text-[#4A0F12] text-xs md:text-[13px] font-bold tracking-[0.06em] uppercase shadow-[0_2px_0_#32090B]">
-              SAMPLE DATA
-            </span>
-          )}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={demoMode}
-            onClick={onToggleDemo}
-            className="flex items-center gap-2 min-h-[44px] px-3 py-2 bg-[#FBE7C2] text-[#4A0F12] text-xs md:text-[13px] font-bold shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
-          >
-            <span>Demo data</span>
-            <span
-              className={`relative inline-flex w-8 h-4 items-center transition-colors ${
-                demoMode ? 'bg-[#BF2413]' : 'bg-[#4A0F12]/25'
-              }`}
-              aria-hidden="true"
-            >
-              <span
-                className={`inline-block w-3 h-3 bg-[#FBE7C2] transition-transform ${
-                  demoMode ? 'translate-x-[17px]' : 'translate-x-[2px]'
-                }`}
-              />
-            </span>
-          </button>
-        </div>
+      {/* Top row: section title */}
+      <div className="relative z-20 max-w-[1040px] w-full mx-auto mb-2.5 sm:mb-4">
+        <h2
+          id="menu-book-heading"
+          className="font-display text-[1.45rem] sm:text-3xl leading-none text-[#FBE7C2]"
+        >
+          Menu Book
+        </h2>
+        <p className="hidden sm:block mt-1 text-[13px] font-medium text-[#FBE7C2]/85">
+          Swipe or drag a page sideways, or tap any day below.
+        </p>
       </div>
 
       {/* Book Stage (Desktop 2-page spread with CSS 3D flip | Mobile 1-page card) */}
@@ -812,7 +767,6 @@ export function MenuBookSection({
                 dayIndex={desktopSheet ? desktopSheet.baseRightIndex : bookState.activeIndex}
                 mealSummaries={mealSummaries}
                 syncState={syncState}
-                demoMode={demoMode}
                 onRateMeal={onRateMeal}
               />
             </div>
@@ -848,7 +802,6 @@ export function MenuBookSection({
                       dayIndex={bookState.activeIndex}
                       mealSummaries={mealSummaries}
                       syncState={syncState}
-                      demoMode={demoMode}
                       onRateMeal={onRateMeal}
                     />
                   ) : (
@@ -883,7 +836,6 @@ export function MenuBookSection({
                       dayIndex={desktopSheet.sheetFrontIndex}
                       mealSummaries={mealSummaries}
                       syncState={syncState}
-                      demoMode={demoMode}
                       onRateMeal={onRateMeal}
                     />
                   ) : (
@@ -908,7 +860,6 @@ export function MenuBookSection({
                       dayIndex={desktopSheet.sheetBackIndex}
                       mealSummaries={mealSummaries}
                       syncState={syncState}
-                      demoMode={demoMode}
                       onRateMeal={onRateMeal}
                     />
                   )}
@@ -934,7 +885,6 @@ export function MenuBookSection({
                   isToday={turning.toIndex === todayIndex}
                   mealSummaries={mealSummaries}
                   syncState={syncState}
-                  demoMode={demoMode}
                   onRateMeal={onRateMeal}
                 />
               </div>
@@ -959,7 +909,6 @@ export function MenuBookSection({
                   isToday={turning.fromIndex === todayIndex}
                   mealSummaries={mealSummaries}
                   syncState={syncState}
-                  demoMode={demoMode}
                   onRateMeal={onRateMeal}
                 />
               </div>
@@ -978,7 +927,6 @@ export function MenuBookSection({
                 isToday={bookState.activeIndex === todayIndex}
                 mealSummaries={mealSummaries}
                 syncState={syncState}
-                demoMode={demoMode}
                 onRateMeal={onRateMeal}
               />
             </div>

@@ -76,7 +76,7 @@ export interface DayMenu {
 }
 
 /**
- * Single shared Firestore rating entry (or demo sample entry).
+ * Single shared Firestore rating entry.
  * In Firestore, document path is `ratings/{uid}_{dateIso}_{mealId}` and fields are
  * strictly: floorId, mealId, dateIso, score, updatedAt.
  */
@@ -554,106 +554,6 @@ export const MEALS: Record<MealId, MealConfig> = {
     ],
   },
 };
-
-/**
- * Fixed sample dataset shown ONLY when the user turns "Demo data" ON.
- * Never written to Firestore and never mixed with real shared ratings.
- * Intentionally covers:
- *  - Ground Floor: clear best (Breakfast) & worst (Dinner)
- *  - 1st Floor: clear best (Lunch) & worst (Breakfast)
- *  - 2nd Floor: tied meals -> never ranks ties as best or worst
- *  - 3rd Floor: only 3 ratings (< MIN_RATINGS = 5) -> shows "Not enough ratings yet (3 of 5)"
- *  - Terrace: clear best (Dinner) & worst (Breakfast)
- */
-function buildSampleRatings(): RatingRecord[] {
-  const rows: Array<[string, MealId, number, string]> = [
-    // Ground Floor (16 votes)
-    ['floor-0', 'breakfast', 5, '2026-12-21'],
-    ['floor-0', 'breakfast', 4, '2026-12-22'],
-    ['floor-0', 'breakfast', 5, '2026-12-23'],
-    ['floor-0', 'breakfast', 5, '2026-12-24'],
-    ['floor-0', 'breakfast', 4, '2026-12-25'],
-    ['floor-0', 'lunch', 4, '2026-12-21'],
-    ['floor-0', 'lunch', 4, '2026-12-22'],
-    ['floor-0', 'lunch', 5, '2026-12-23'],
-    ['floor-0', 'lunch', 4, '2026-12-24'],
-    ['floor-0', 'lunch', 4, '2026-12-25'],
-    ['floor-0', 'lunch', 4, '2026-12-26'],
-    ['floor-0', 'dinner', 3, '2026-12-21'],
-    ['floor-0', 'dinner', 3, '2026-12-22'],
-    ['floor-0', 'dinner', 2, '2026-12-23'],
-    ['floor-0', 'dinner', 4, '2026-12-24'],
-    ['floor-0', 'dinner', 3, '2026-12-25'],
-
-    // 1st Floor (15 votes)
-    ['floor-1', 'breakfast', 3, '2026-12-21'],
-    ['floor-1', 'breakfast', 4, '2026-12-22'],
-    ['floor-1', 'breakfast', 3, '2026-12-23'],
-    ['floor-1', 'breakfast', 4, '2026-12-24'],
-    ['floor-1', 'breakfast', 4, '2026-12-25'],
-    ['floor-1', 'lunch', 5, '2026-12-21'],
-    ['floor-1', 'lunch', 5, '2026-12-22'],
-    ['floor-1', 'lunch', 5, '2026-12-23'],
-    ['floor-1', 'lunch', 4, '2026-12-24'],
-    ['floor-1', 'lunch', 5, '2026-12-25'],
-    ['floor-1', 'dinner', 4, '2026-12-21'],
-    ['floor-1', 'dinner', 4, '2026-12-22'],
-    ['floor-1', 'dinner', 4, '2026-12-23'],
-    ['floor-1', 'dinner', 4, '2026-12-24'],
-    ['floor-1', 'dinner', 4, '2026-12-25'],
-
-    // 2nd Floor (15 votes — all 3 meals tied at 4.0!)
-    ['floor-2', 'breakfast', 4, '2026-12-21'],
-    ['floor-2', 'breakfast', 4, '2026-12-22'],
-    ['floor-2', 'breakfast', 4, '2026-12-23'],
-    ['floor-2', 'breakfast', 4, '2026-12-24'],
-    ['floor-2', 'breakfast', 4, '2026-12-25'],
-    ['floor-2', 'lunch', 4, '2026-12-21'],
-    ['floor-2', 'lunch', 4, '2026-12-22'],
-    ['floor-2', 'lunch', 4, '2026-12-23'],
-    ['floor-2', 'lunch', 4, '2026-12-24'],
-    ['floor-2', 'lunch', 4, '2026-12-25'],
-    ['floor-2', 'dinner', 4, '2026-12-21'],
-    ['floor-2', 'dinner', 4, '2026-12-22'],
-    ['floor-2', 'dinner', 4, '2026-12-23'],
-    ['floor-2', 'dinner', 4, '2026-12-24'],
-    ['floor-2', 'dinner', 4, '2026-12-25'],
-
-    // 3rd Floor (only 3 votes -> below MIN_RATINGS = 5!)
-    ['floor-3', 'breakfast', 5, '2026-12-23'],
-    ['floor-3', 'lunch', 3, '2026-12-24'],
-    ['floor-3', 'dinner', 4, '2026-12-25'],
-
-    // Terrace (16 votes — Dinner best, Breakfast worst)
-    ['floor-4', 'breakfast', 3, '2026-12-21'],
-    ['floor-4', 'breakfast', 3, '2026-12-22'],
-    ['floor-4', 'breakfast', 4, '2026-12-23'],
-    ['floor-4', 'breakfast', 3, '2026-12-24'],
-    ['floor-4', 'breakfast', 3, '2026-12-25'],
-    ['floor-4', 'lunch', 4, '2026-12-21'],
-    ['floor-4', 'lunch', 5, '2026-12-22'],
-    ['floor-4', 'lunch', 4, '2026-12-23'],
-    ['floor-4', 'lunch', 5, '2026-12-24'],
-    ['floor-4', 'lunch', 4, '2026-12-25'],
-    ['floor-4', 'dinner', 5, '2026-12-21'],
-    ['floor-4', 'dinner', 5, '2026-12-22'],
-    ['floor-4', 'dinner', 4, '2026-12-23'],
-    ['floor-4', 'dinner', 5, '2026-12-24'],
-    ['floor-4', 'dinner', 5, '2026-12-25'],
-    ['floor-4', 'dinner', 4, '2026-12-26'],
-  ];
-
-  return rows.map(([floorId, mealId, score, dateIso], idx) => ({
-    id: `sample-${idx + 1}`,
-    dateIso,
-    mealId,
-    floorId,
-    score,
-    updatedAt: `${dateIso}T12:00:00Z`,
-  }));
-}
-
-export const SAMPLE_RATINGS: RatingRecord[] = buildSampleRatings();
 
 export interface DayBookFoodRef {
   src: string;

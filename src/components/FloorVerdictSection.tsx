@@ -8,6 +8,7 @@ import {
   type FloorInfo,
 } from '../data/menu';
 import {
+  BE_FIRST_TO_RATE_TEXT,
   RATINGS_WINDOW_LABEL,
   type FloorVerdict,
   type RatingsSyncState,
@@ -19,8 +20,6 @@ interface FloorVerdictSectionProps {
   onChangeFloor: (floorId: string) => void;
   syncState: RatingsSyncState;
   syncError?: string;
-  demoMode: boolean;
-  onToggleDemo: () => void;
   onRetryAuth?: () => void;
   onRateFloor: (floorId: string) => void;
   reducedMotion: boolean;
@@ -69,14 +68,12 @@ function PosterFace({
   verdict,
   syncState,
   syncError,
-  demoMode,
   onRetryAuth,
   isStaticPreview = false,
 }: {
   verdict: FloorVerdict;
   syncState: RatingsSyncState;
   syncError?: string;
-  demoMode: boolean;
   onRetryAuth?: () => void;
   isStaticPreview?: boolean;
 }) {
@@ -115,16 +112,6 @@ function PosterFace({
       />
       <div className="pointer-events-none wall-grain absolute inset-0 opacity-[0.6]" aria-hidden="true" />
 
-      {/* Prominent SAMPLE DATA marker on every poster when Demo mode is on */}
-      {demoMode && (
-        <div
-          className="relative z-20 self-start sm:self-center inline-flex items-center px-3.5 py-1.5 bg-[#E39A0B] text-[#4A0F12] text-xs md:text-[13px] font-bold tracking-[0.08em] uppercase shadow-[0_3px_0_#32090B]"
-          aria-hidden={isStaticPreview}
-        >
-          SAMPLE DATA
-        </div>
-      )}
-
       {/* Center stacked floor poster headline + crisp verdict centerpiece */}
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center my-2">
         <h2
@@ -149,7 +136,7 @@ function PosterFace({
             boxShadow: '0 6px 0 rgba(36, 7, 6, 0.35)',
           }}
         >
-          {!demoMode && syncState !== 'ready' ? (
+          {syncState !== 'ready' ? (
             <div className="py-1">
               <p className="font-display text-2xl sm:text-[1.9rem] leading-tight">
                 {syncState === 'loading'
@@ -215,7 +202,10 @@ function PosterFace({
               <p className="font-display text-2xl sm:text-[1.9rem] leading-tight">
                 {total.statusText}
               </p>
-              <p className="mt-1 text-xs md:text-[13px] font-medium opacity-85">
+              <p className="mt-1 text-xs md:text-[13px] font-semibold opacity-90">
+                {BE_FIRST_TO_RATE_TEXT}
+              </p>
+              <p className="mt-0.5 text-xs md:text-[13px] font-medium opacity-80">
                 No score shown until {MIN_RATINGS} ratings are recorded on this floor.
               </p>
             </div>
@@ -261,8 +251,6 @@ export function FloorVerdictSection({
   onChangeFloor,
   syncState,
   syncError,
-  demoMode,
-  onToggleDemo,
   onRetryAuth,
   onRateFloor,
   reducedMotion,
@@ -384,7 +372,6 @@ export function FloorVerdictSection({
         verdict={currentVerdict}
         syncState={syncState}
         syncError={syncError}
-        demoMode={demoMode}
         onRetryAuth={onRetryAuth}
       />
 
@@ -403,7 +390,6 @@ export function FloorVerdictSection({
               verdict={tearing.outgoing}
               syncState={syncState}
               syncError={syncError}
-              demoMode={demoMode}
               isStaticPreview
             />
           </div>
@@ -416,7 +402,6 @@ export function FloorVerdictSection({
               verdict={tearing.outgoing}
               syncState={syncState}
               syncError={syncError}
-              demoMode={demoMode}
               isStaticPreview
             />
           </div>
@@ -438,36 +423,14 @@ export function FloorVerdictSection({
         </div>
       )}
 
-      {/* Top quiet header row: disclaimer + Demo data switch (safely below fixed navbar) */}
-      <div className="pointer-events-none absolute top-[calc(58px+env(safe-area-inset-top))] sm:top-[calc(76px+env(safe-area-inset-top))] inset-x-4 sm:inset-x-9 z-40 flex items-center justify-between gap-3">
+      {/* Top quiet header row: disclaimer (safely below fixed navbar) */}
+      <div className="pointer-events-none absolute top-[calc(68px+env(safe-area-inset-top))] sm:top-[calc(80px+env(safe-area-inset-top))] inset-x-4 sm:inset-x-9 z-40">
         <p
-          className="text-[13px] font-semibold leading-snug max-w-[30ch] sm:max-w-none"
+          className="text-[13px] font-semibold leading-snug"
           style={{ color: currentFloor.posterUiColor, opacity: 0.96 }}
         >
           {RATING_DISCLAIMER}
         </p>
-
-        <button
-          type="button"
-          role="switch"
-          aria-checked={demoMode}
-          onClick={onToggleDemo}
-          className="pointer-events-auto flex items-center gap-2 min-h-[44px] px-3 py-2 bg-[#FBE7C2] text-[#4A0F12] text-xs md:text-[13px] font-bold shadow-[0_3px_0_#32090B] hover:bg-[#FFF2D8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FBE7C2]"
-        >
-          <span>Demo data</span>
-          <span
-            className={`relative inline-flex w-8 h-4 items-center transition-colors ${
-              demoMode ? 'bg-[#BF2413]' : 'bg-[#4A0F12]/25'
-            }`}
-            aria-hidden="true"
-          >
-            <span
-              className={`inline-block w-3 h-3 bg-[#FBE7C2] transition-transform ${
-                demoMode ? 'translate-x-[17px]' : 'translate-x-[2px]'
-              }`}
-            />
-          </span>
-        </button>
       </div>
 
       {/* Right-edge hanging vertical "Tear it off" paper tab (matches 13-offer!) */}
@@ -496,7 +459,7 @@ export function FloorVerdictSection({
             {currentFloor.label}
           </div>
           <p className="mt-1 text-xs md:text-[13.5px] leading-snug opacity-92">
-            {!demoMode && syncState !== 'ready'
+            {syncState !== 'ready'
               ? syncState === 'loading'
                 ? 'Loading ratings…'
                 : syncState === 'offline'
@@ -504,7 +467,7 @@ export function FloorVerdictSection({
                   : 'Ratings unavailable'
               : currentVerdict.total.hasEnough
                 ? `${currentVerdict.total.count} ratings · ${RATINGS_WINDOW_LABEL}`
-                : currentVerdict.total.statusText}
+                : `${currentVerdict.total.statusText} · ${BE_FIRST_TO_RATE_TEXT}`}
           </p>
         </div>
 

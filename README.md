@@ -8,7 +8,6 @@ This week's hostel mess menu, rated by your floor.
 - Dish range for each meal, with photo cards
 - 1 to 5 rating dial for any started meal this week
 - Floor verdict posters for Ground, 1st, 2nd, 3rd floor and Terrace
-- Demo data switch, off by default, with clearly marked sample ratings
 - Layouts for desktop and phone, with reduced-motion support
 
 ## Meal timings
@@ -42,7 +41,7 @@ npx tsx --test src/utils/*.test.ts
 ```
 
 ## Project structure
-- `src/data/menu.ts`: menu, floors, timings and sample ratings
+- `src/data/menu.ts`: menu, floors and timings
 - `src/components/`: page sections
 - `src/services/ratingsService.ts`: Firebase anonymous auth and live Firestore ratings
 - `src/utils/`: rating and layout logic, with tests

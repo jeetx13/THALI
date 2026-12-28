@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 
+export const PRELOADER_SEEN_KEY = 'thali_preloader_seen';
+
 interface PreloaderProps {
   onComplete: () => void;
   reducedMotion: boolean;
@@ -21,12 +23,19 @@ export function Preloader({ onComplete, reducedMotion }: PreloaderProps) {
   const wordmarkRef = useRef<HTMLDivElement>(null);
   const sparksRef = useRef<SVGGElement>(null);
   const completedRef = useRef(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
     const finish = () => {
       if (!completedRef.current) {
         completedRef.current = true;
-        onComplete();
+        try {
+          window.sessionStorage.setItem(PRELOADER_SEEN_KEY, '1');
+        } catch {
+          // Ignore storage errors (private mode / blocked storage)
+        }
+        onCompleteRef.current();
       }
     };
 
@@ -136,7 +145,7 @@ export function Preloader({ onComplete, reducedMotion }: PreloaderProps) {
       window.clearTimeout(safetyTimer);
       ctx.revert();
     };
-  }, [onComplete, reducedMotion]);
+  }, [reducedMotion]);
 
   return (
     <div

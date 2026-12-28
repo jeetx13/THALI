@@ -4,10 +4,10 @@ import {
   FLOORS,
   MIN_RATINGS,
   RATING_DISCLAIMER,
-  SAMPLE_RATINGS,
   type RatingRecord,
 } from '../data/menu';
 import {
+  BE_FIRST_TO_RATE_TEXT,
   buildRatingPayload,
   classifyFirebaseError,
   computeFloorVerdict,
@@ -263,60 +263,60 @@ test('threshold hides average below MIN_RATINGS and reveals it at MIN_RATINGS', 
 });
 
 test('floor verdict enforces >= 2 qualifying meals and never ranks ties as best or worst', () => {
-  // Ground floor in sample data: breakfast 4.6, lunch 4.2, dinner 3.0 -> clear best & worst
-  const ground = computeFloorVerdict(SAMPLE_RATINGS, FLOORS[0]);
+  const mk = (
+    prefix: string,
+    floorId: string,
+    mealId: 'breakfast' | 'lunch' | 'dinner',
+    scores: number[],
+  ): RatingRecord[] =>
+    scores.map((score, i) => ({
+      id: `${prefix}-${i}`,
+      dateIso: `2026-12-2${(i % 5) + 1}`,
+      mealId,
+      floorId,
+      score,
+      updatedAt: '2026-12-25T08:00:00Z',
+    }));
+
+  const fixtureRatings: RatingRecord[] = [
+    // Ground floor: breakfast 4.6, lunch 4.2, dinner 3.0 -> clear best & worst
+    ...mk('g-b', 'floor-0', 'breakfast', [5, 4, 5, 5, 4]),
+    ...mk('g-l', 'floor-0', 'lunch', [4, 4, 5, 4, 4]),
+    ...mk('g-d', 'floor-0', 'dinner', [3, 3, 2, 4, 3]),
+    // 2nd floor: all 3 meals tied at 4.0 -> no best or worst
+    ...mk('s-b', 'floor-2', 'breakfast', [4, 4, 4, 4, 4]),
+    ...mk('s-l', 'floor-2', 'lunch', [4, 4, 4, 4, 4]),
+    ...mk('s-d', 'floor-2', 'dinner', [4, 4, 4, 4, 4]),
+    // 3rd floor: only 3 total votes -> below threshold, no score
+    ...mk('t-b', 'floor-3', 'breakfast', [5]),
+    ...mk('t-l', 'floor-3', 'lunch', [3]),
+    ...mk('t-d', 'floor-3', 'dinner', [4]),
+  ];
+
+  const ground = computeFloorVerdict(fixtureRatings, FLOORS[0]);
   assert.equal(ground.bestMeal?.mealId, 'breakfast');
   assert.equal(ground.worstMeal?.mealId, 'dinner');
 
-  // 2nd floor in sample data: all 3 meals tied at 4.0 -> no best or worst!
-  const second = computeFloorVerdict(SAMPLE_RATINGS, FLOORS[2]);
+  const second = computeFloorVerdict(fixtureRatings, FLOORS[2]);
   assert.equal(second.isTiedAcrossQualifying, true);
   assert.equal(second.bestMeal, null);
   assert.equal(second.worstMeal, null);
 
-  // 3rd floor in sample data: only 3 total votes -> below threshold, no score!
-  const third = computeFloorVerdict(SAMPLE_RATINGS, FLOORS[3]);
+  const third = computeFloorVerdict(fixtureRatings, FLOORS[3]);
   assert.equal(third.total.hasEnough, false);
   assert.equal(third.total.average, null);
   assert.equal(third.total.statusText, 'Not enough ratings yet (3 of 5)');
+  assert.equal(BE_FIRST_TO_RATE_TEXT, 'Be one of the first to rate');
 
   // Partial tie at the top: two meals tied at 4.5, one at 3.0 -> bestMeal MUST be null, worstMeal = dinner
   const partialTie: RatingRecord[] = [
-    ...Array.from({ length: 5 }, (_, i) => ({
-      id: `pt-b-${i}`,
-      dateIso: `2026-12-2${i + 1}`,
-      mealId: 'breakfast' as const,
-      floorId: 'floor-0',
-      score: i % 2 === 0 ? 5 : 4,
-      updatedAt: '2026-12-25T08:00:00Z',
-    })),
-    ...Array.from({ length: 5 }, (_, i) => ({
-      id: `pt-l-${i}`,
-      dateIso: `2026-12-2${i + 1}`,
-      mealId: 'lunch' as const,
-      floorId: 'floor-0',
-      score: i % 2 === 0 ? 5 : 4,
-      updatedAt: '2026-12-25T13:00:00Z',
-    })),
-    ...Array.from({ length: 5 }, (_, i) => ({
-      id: `pt-d-${i}`,
-      dateIso: `2026-12-2${i + 1}`,
-      mealId: 'dinner' as const,
-      floorId: 'floor-0',
-      score: 3,
-      updatedAt: '2026-12-25T20:00:00Z',
-    })),
+    ...mk('pt-b', 'floor-0', 'breakfast', [5, 4, 5, 4, 5]),
+    ...mk('pt-l', 'floor-0', 'lunch', [5, 4, 5, 4, 5]),
+    ...mk('pt-d', 'floor-0', 'dinner', [3, 3, 3, 3, 3]),
   ];
   const ptVerdict = computeFloorVerdict(partialTie, FLOORS[0]);
   assert.equal(ptVerdict.bestMeal, null);
   assert.equal(ptVerdict.worstMeal?.mealId, 'dinner');
-});
-
-test('SAMPLE_RATINGS contains no free-text note fields', () => {
-  assert.ok(SAMPLE_RATINGS.length > 0);
-  for (const r of SAMPLE_RATINGS) {
-    assert.equal('note' in r, false);
-  }
 });
 
 test('classifyFirebaseError distinguishes offline, disabled anonymous auth, permission denied, and quota', () => {
